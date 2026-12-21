@@ -95,7 +95,7 @@ def run_case(case, model):
     for earlier in case.prior:
         response = submit("check", cursor_of(page), earlier)
         assert response.status_code == 303, case
-        page = client.get(base or "/").get_data(as_text=True)
+        page = client.get(f"/{case.mode}").get_data(as_text=True)
     before = cursor_of(page)
     wrong_page = submit("check", before, case.wrong).get_data(as_text=True)
     assert "Try again" in wrong_page and cursor_of(wrong_page) == before, case

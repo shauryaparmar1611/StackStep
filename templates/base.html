@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}StackStep{% endblock %}</title>
+<script>
+  try {
+    if (localStorage.getItem('stackstep.theme') === 'light') document.documentElement.dataset.theme = 'light';
+  } catch {}
+</script>
+<link rel="stylesheet" href="{{ asset_url('style.css') }}">
+<style>
+  @font-face {
+    font-family: "DM Sans";
+    src: url("{{ asset_url('dm-sans.woff2') }}") format("woff2");
+    font-weight: 100 1000;
+    font-display: swap;
+  }
+</style>
+<body class="{% block body_class %}{% endblock %}">
+<div class="mesh fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true"></div>
+<header><div class="masthead flex items-center justify-between gap-3">
+<strong><a class="brand flex items-center gap-2" href="{{ url_for('home') }}" aria-label="StackStep home"><span class="logo"><i data-lucide="layers"></i></span>StackStep</a></strong>
+{% if mode %}
+<nav class="activity-tabs" aria-label="Practice modes">
+{% for key, option in activities.items() %}
+<a href="{{ url_for('lesson', mode=key, _method='GET') }}"{% if key == mode %} aria-current="page"{% endif %}>{{ option.label }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+<div class="flex items-center gap-3">
+{% if mode %}<form method="post" action="{{ base }}/reset"><button class="reset"><i data-lucide="rotate-ccw"></i>Restart lesson</button></form>{% endif %}
+<button type="button" id="theme" aria-label="Switch to light mode"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
+</div>
+</div></header>
+{% block content %}{% endblock %}
+{% if mode %}<script defer src="{{ asset_url('lesson.js') }}"></script>{% endif %}
+<script defer src="{{ asset_url('ui.js') }}"></script>
+</body>
+</html>

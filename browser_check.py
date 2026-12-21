@@ -14,6 +14,10 @@ with sync_playwright() as p:
     for width in (1280, 375):
         page = browser.new_page(viewport={"width": width, "height": 400})
         page.goto(f"http://127.0.0.1:{server.server_port}/")
+        expect(page.get_by_role("heading", name="Choose a practice mode")).to_be_visible()
+        for mode in ("Postfix", "Prefix", "Infix to Postfix", "Infix to Prefix"):
+            expect(page.get_by_role("link", name=mode, exact=True)).to_be_visible()
+        page.get_by_role("link", name="Postfix", exact=True).click()
         field = page.locator("#prediction")
 
         def answer(value):

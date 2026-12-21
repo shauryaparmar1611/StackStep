@@ -22,9 +22,13 @@ Expect three traces, then the test results. For simulator tests alone run `py -m
 
 ## Walkthrough
 
+StackStep opens to a home page with links to all four practice modes. Choose a mode to begin and use the StackStep logo to return home.
+
 The sun or moon button beside Restart lesson switches between dark and light themes. The browser saves this choice locally. Reduced motion settings disable the moving background and spring effects.
 
-Each exercise shows the percentage of attempted steps solved on the first check. Hints are free. Amber segments mark steps that needed a retry. Switching modes keeps the current score for each mode, and starting a new exercise clears its score.
+On a subtraction step in Postfix or Prefix, **Why did you choose that?** is optional. With **Help me decide**, Get a hint sends up to 240 characters of explanation to the local model. Flask keeps the note out of the session. Grading and the preset fallback still work independently.
+
+Earn one point for a step solved on the first check without a hint. A correct second check or a correct answer after using a hint earns half a point. Later correct retries without a hint still advance the exercise. Every three hints deduct half a point, with a minimum score of zero. Amber marks show steps with retries or hints. Each mode keeps its score and hint count until you start a new exercise.
 
 1. For 7 2 -, enter 7, then [7, 2]. Try [-5]. The minus sign and [7, 2] must stay put. Ask for a hint, then enter [5].
 2. Choose Next exercise. Enter 3, then [3, 8], then [-5]. The negative result is correct because 8 is the right operand.
@@ -95,6 +99,38 @@ The [reliability check](hint-reliability-evaluation.json) reran those ten cases 
 ```powershell
 .\.venv\Scripts\python.exe evaluate_practice_hints.py --model qwen2.5-1.5b-instruct-q4_k_m --include-check-cases --output hint-reliability-evaluation.json
 ```
+
+## Learner-explanation evaluation
+
+The [frozen cases](reasoning_cases.py) define 28 synthetic notes. Within each expression, the wrong stack stays identical while the explanation varies. A match means the selected hint addresses the labeled difficulty: deciding what pops first, placing an operand, or calculating a signed difference. Four expressions were held out as a separate 14-case group. The comparison used the checker-driven preset, fixed keyword rules on the note, and local Qwen with the note and approved hint choices.
+
+| Method | Development | Held-out expressions |
+| --- | ---: | ---: |
+| Preset | 5/14 | 5/14 |
+| Keyword rules | 10/14 | 13/14 |
+| Local Qwen | 5/14 | 5/14 |
+
+The first prompt gave Qwen the checker observation, the approved hints, and the learner note in one request. It chose operand placement for all 28 cases. Reversing the hint and schema order changed some choices with the same note, which showed that the selection depended partly on option order. The [original per-case results](reasoning-hint-evaluation.json) record that run. The command below runs the current prompt.
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --output .stackstep-model/reasoning-rerun.json
+```
+
+The revised prompt classifies the note as a question about popping, operand placement, or arithmetic. Python maps the label to a valid hint for the current mode and uses the preset fallback if the model output cannot be parsed. The revised prompt matched 12/14 of the original development cases. The [18 fresh cases](reasoning_fresh_cases.py) used new expressions and were labeled before the revision was tested. The original keyword rules and preset were used unchanged.
+
+| Method | Fresh cases |
+| --- | ---: |
+| Preset | 6/18 |
+| Keyword rules | 7/18 |
+| Local Qwen, revised prompt | 17/18 |
+
+The [fresh per-case results](reasoning-fresh-evaluation.json) include choices, misses and fallback status. Qwen selected all three hint categories and returned all 18 responses without fallback. Its one miss treated “the result needed a dash” as operand placement. This is an evaluation of hint relevance on synthetic notes.
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --suite fresh --output reasoning-fresh-evaluation.json
+```
+
+The correctness suite checks 500 seeded expressions against Python's parser and arithmetic. Each goes through both infix conversions and their corresponding solvers, with zero mismatches. Separate tests cover empty and malformed custom input, extra whitespace, and signed multi-digit operands.
 
 ## Milestone 3 evaluation
 

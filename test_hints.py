@@ -1,5 +1,6 @@
 import json
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 from conversion import ConversionState
@@ -9,6 +10,22 @@ from hints import conversion_hint_context, hint_context, select_hint
 class HintTests(unittest.TestCase):
     def setUp(self):
         self.context = hint_context("7 2 -".split(), 2, [7, 2], [-5], [5], "decide")
+
+    def test_reasoning_classification_validates_labels_and_omits_stack_data(self):
+        note = "Which end of the stack should I start with?"
+        context = replace(self.context, reasoning=note)
+        with patch("hints.post_chat", return_value="A.") as post:
+            self.assertEqual(select_hint(context, model="test").hint_id, "pop_top")
+        payload, host_port, _ = post.call_args.args
+        self.assertEqual(host_port, 8080)
+        self.assertIn(note, payload["messages"][-1]["content"])
+        self.assertNotIn("current_stack", json.dumps(payload))
+        self.assertNotIn("-5", json.dumps(payload))
+
+        for output in ("UNKNOWN", "A plus an answer", '{"id":"pop_top"}'):
+            with self.subTest(output=output), patch("hints.post_chat", return_value=output):
+                result = select_hint(context, model="test")
+                self.assertEqual((result.hint_id, result.source), ("order", "fallback"))
 
     def test_model_failures_use_approved_fallback(self):
         cases = (

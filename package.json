@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build": "tailwindcss -i frontend/style.css -o static/style.css --content templates/lesson.html --minify && esbuild frontend/ui.js --bundle --minify --outfile=static/ui.js"
+    "build": "tailwindcss -i frontend/style.css -o static/style.css --content \"templates/**/*.html\" --minify && esbuild frontend/ui.js --bundle --minify --outfile=static/ui.js"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",

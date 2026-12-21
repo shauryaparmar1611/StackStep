@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}StackStep · Expression practice{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block content %}
+<main class="home-main">
+  <section class="banner home-intro relative isolate overflow-hidden rounded-3xl" aria-labelledby="home-title">
+    <div class="illustration" aria-hidden="true">
+      <div class="orbit"></div><div class="plates"><i></i><i></i><i></i></div>
+      <span>+</span><span>×</span><span>−</span><span>=</span>
+    </div>
+    <h1 id="home-title">Learn expressions<br>one step at a time.</h1>
+    <p>Predict what happens to the stack, check your reasoning, and take a hint when you need one. Start with an example or try an expression of your own.</p>
+  </section>
+
+  <section class="mode-picker" aria-labelledby="mode-title">
+    <h2 id="mode-title">Choose a practice mode</h2>
+    <div class="mode-grid">
+      {% for key, activity in activities.items() %}
+      <a href="{{ url_for('lesson', mode=key, _method='GET') }}"
+         class="mode-card glass {{ key }}" aria-labelledby="mode-{{ key }}">
+        <span class="mode-card-top">
+          <span class="mode-icon"><i data-lucide="{{ 'code-xml' if activity.conversion else 'layers' }}"></i></span>
+          <span class="mode-example">{{ activity.examples[0] }}</span>
+        </span>
+        <h3 id="mode-{{ key }}">{{ activity.label }}</h3>
+        <p>{{ activity.summary[1] }}</p>
+        <span class="mode-action" aria-hidden="true">Start practice <i data-lucide="arrow-right"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

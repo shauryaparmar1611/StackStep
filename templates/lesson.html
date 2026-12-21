@@ -1,36 +1,7 @@
-<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StackStep · {{ activity.label }}</title>
-<script>
-  try {
-    if (localStorage.getItem('stackstep.theme') === 'light') document.documentElement.dataset.theme = 'light';
-  } catch {}
-</script>
-<link rel="stylesheet" href="{{ asset_url('style.css') }}">
-<style>
-  @font-face {
-    font-family: "DM Sans";
-    src: url("{{ asset_url('dm-sans.woff2') }}") format("woff2");
-    font-weight: 100 1000;
-    font-display: swap;
-  }
-</style>
-<body class="{{ mode }}">
-<div class="mesh fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true"></div>
-<header><div class="masthead flex items-center justify-between gap-3">
-<strong class="flex items-center gap-2"><span class="logo"><i data-lucide="layers"></i></span>StackStep</strong>
-<nav class="activity-tabs" aria-label="Practice modes">
-{% for key, option in activities.items() %}
-<a href="{{ '/' if key == 'postfix' else '/' ~ key }}"{% if key == mode %} aria-current="page"{% endif %}>{{ option.label }}</a>
-{% endfor %}
-</nav>
-<div class="flex items-center gap-3">
-<form method="post" action="{{ base }}/reset"><button class="reset"><i data-lucide="rotate-ccw"></i>Restart lesson</button></form>
-<button type="button" id="theme" aria-label="Switch to light mode"><i data-lucide="sun"></i><i data-lucide="moon"></i></button>
-</div>
-</div></header>
+{% extends "base.html" %}
+{% block title %}StackStep · {{ activity.label }}{% endblock %}
+{% block body_class %}{{ mode }}{% endblock %}
+{% block content %}
 <main>
 <div class="banner glass relative isolate overflow-hidden rounded-3xl">
 <div class="illustration" aria-hidden="true"><div class="orbit"></div><div class="plates"><i></i><i></i><i></i></div><span>+</span><span>×</span><span>−</span><span>=</span></div>
@@ -40,9 +11,9 @@
 <p class="activity-summary">{% for line in activity.summary %}<span>{{ line }}</span>{% endfor %}</p>
 </div>
 <div class="toolbar">
-<div class="grade" title="Percentage of attempted steps solved on the first check. Hints are free.">
-<i data-lucide="trophy"></i>First-try score <strong>{{ score ~ '%' if attempted else '—' }}</strong>
-{% if attempted %}<small>{{ first_try }}/{{ attempted }}</small>{% endif %}
+<div class="grade" title="One point on the first try without a hint. Half a point on the second try or after a hint. Every three hints cost half a point.">
+<i data-lucide="trophy"></i>Score <strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong>
+<small>{{ hint_count }} {{ 'hint' if hint_count == 1 else 'hints' }} used</small>
 </div>
 <details class="expression-picker"{% if custom_error %} open{% endif %}>
 <summary><i data-lucide="sliders-horizontal"></i>Choose an example or enter your own<i data-lucide="chevron-down"></i></summary>
@@ -72,7 +43,7 @@
 <div class="grid md:grid-cols-2 gap-5">
 <section class="glass rounded-3xl min-w-0 p-5 lg:p-7">
 <div class="row"><h2><span class="symbol"><i data-lucide="code-xml"></i></span>Expression</h2><small class="step">{{ 'Complete' if complete else 'Step %d of %d'|format(step+1,total_steps) }}</small></div>
-<div class="progress" aria-label="{{ step }} of {{ total_steps }} steps completed">{% for index in range(total_steps) %}<i class="{{ 'retry' if index in misses else 'done' if index < step else 'active' if index == step }}"></i>{% endfor %}</div>
+<div class="progress" aria-label="{{ step }} of {{ total_steps }} steps completed">{% for index in range(total_steps) %}<i class="{{ 'retry' if index in assisted_steps else 'done' if index < step else 'active' if index == step }}"></i>{% endfor %}</div>
 <div class="tokens">
 {% for t in tokens %}<code {% if loop.index0==token_index %}aria-current="step"{% elif token_index is none or (activity.reverse and loop.index0>token_index) or (not activity.reverse and loop.index0<token_index) %}class="passed"{% endif %}>{{ t }}</code>{% endfor %}
 {% if total_steps > tokens|length %}<span class="finish-token" {% if not complete and token is none %}aria-current="step"{% endif %}>End</span>{% endif %}
@@ -91,7 +62,7 @@
 {% if complete %}
 <b class="success">✓ &nbsp; CORRECT</b>
 <h2 class="big">{{ 'Lesson complete!' if last else 'Exercise complete!' }}</h2>
-<div class="result"><strong>{{ score }}%</strong><span>{{ first_try }} of {{ total_steps }} steps correct on the first try</span></div>
+<div class="result"><strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong><span>{{ full_credit }} full-credit · {{ half_credit }} half-credit</span></div>
 {% if activity.conversion %}
 <p>Converted expression <strong class="converted-expression">{{ current.output|join(' ') }}</strong></p>
 {% else %}
@@ -120,6 +91,13 @@
 {% endif %}
 <button class="primary">Check answer<i data-lucide="arrow-right"></i></button>
 <div class="hint-controls">
+{% if reasoning_available %}
+<div class="col-span-full">
+<label for="reasoning">Why did you choose that? <span>(optional)</span></label>
+<input id="reasoning" name="reasoning" value="{{ reasoning }}" maxlength="{{ max_reasoning_length }}" autocomplete="off" aria-describedby="reasoning-note">
+<small id="reasoning-note">With “Help me decide,” Get a hint sends this note to the local model. Skip personal details.</small>
+</div>
+{% endif %}
 <label for="help-choice">Kind of hint</label>
 <select id="help-choice" name="help_choice">
 {% for key, label in help_choices.items() %}<option value="{{ key }}"{% if key == help_choice %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -129,12 +107,9 @@
 {% endif %}
 {% if error %}<aside role="alert">{{ error }}</aside>{% elif hint %}<aside class="hint" role="status">{{ hint.text }}<small>{{ 'Selected by local AI' if hint.source == 'model' else 'Preset hint (fallback)' }}</small></aside>{% elif step and not complete %}<div class="ok">✓ Correct. Step {{ step }} complete.</div>{% endif %}
 </section></div>
-<details class="scoring"><summary>How is my score calculated?</summary><p>Each step counts once. Your score is the percentage of attempted steps you got right on the first check. Hints are free. An amber mark means you needed a retry. Starting an exercise resets its score.</p></details>
+<details class="scoring"><summary>How is my score calculated?</summary><p>Earn 1 point for a first-try answer without a hint. Earn 0.5 points for a correct answer on the second try or after a hint. A later correct answer without a hint still advances the exercise. Every three hints cost 0.5 points, and the score stays at or above zero. Amber marks show steps where you used a hint or needed a retry.</p></details>
 {% if not activity.conversion %}
 <details><summary>How does {{ activity.label|lower }} work?</summary><p>Start empty. Push each number onto the right. For an operator, pop the {{ 'left' if activity.reverse else 'right' }} operand first, then the {{ 'right' if activity.reverse else 'left' }}. Apply the operator and push the result. A finished expression leaves one number.</p></details>
 {% endif %}
 </main>
-<script defer src="{{ asset_url('lesson.js') }}"></script>
-<script defer src="{{ asset_url('ui.js') }}"></script>
-</body>
-</html>
+{% endblock %}

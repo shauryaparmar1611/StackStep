@@ -13,6 +13,7 @@ HELP_CHOICES = {
     "operation": "What should I do?",
     "keep": "What stays on the stack?",
 }
+MAX_REASONING_LENGTH = 240
 
 HINTS = {
     "push": "A number goes on the right. Keep every value already on the stack.",
@@ -26,6 +27,8 @@ HINTS = {
     "prefix_order": "Scan from right to left. The first value you pop is the left operand. Which value is on top?",
     "prefix_operation": "Pop the top value for the left operand and the next for the right. Apply the operator and push the result.",
     "prefix_subtract": "Which value comes off the stack first when you read from the right? Place it on the left of the minus sign before you calculate.",
+    "pop_top": "The top of this stack is on the right. Which value comes off first if you remove one from that end?",
+    "subtract_calculation": "Check the signed difference after placing both operands. What happens if the value being subtracted is larger than the starting value?",
     "push_prompt": "Which values are already on the stack? Think about where the new operand goes relative to them.",
     "conversion_finish": "Move the remaining operators from the top of the stack to the output, one at a time.",
     "conversion_prefix_operator": "Move operators with higher precedence to the front of the output, up to a parenthesis. Leave ties on the stack and push the current operator.",
@@ -64,13 +67,26 @@ class HintContext:
     prefix: bool = False
     custom: bool = False
     prediction_status: str = "no_prediction"
+    reasoning: str = ""
 
     @property
     def token(self):
         return self.tokens[self.step]
 
     @property
+    def reasoning_hints(self):
+        if self.reasoning and self.token == "-" and self.help_choice == "decide":
+            return {
+                "A": "pop_top",
+                "B": "prefix_order" if self.prefix else "order",
+                "C": "subtract_calculation",
+            }
+        return {}
+
+    @property
     def allowed_ids(self):
+        if self.reasoning_hints:
+            return tuple(self.reasoning_hints.values())
         choices = [fixed_hint(self)]
         if self.help_choice == "keep":
             return (self.fallback_id,)
@@ -246,7 +262,37 @@ def menu_hint(context, choice=None):
     return fixed_hint(context)
 
 
+def reasoning_prompt(note):
+    instructions = """A student has made a mistake in a stack-based subtraction exercise.
+Choose which part the student needs help with, using the words in the note.
+A: Finding which end of the stack to remove a value from.
+B: Deciding whether a removed value goes before or after the minus.
+C: Computing the number or sign once the subtraction is set up.
+Look for what the student is unsure about or believes incorrectly. Ignore parts they say they understand.
+If the student is asking which value comes off first, choose A.
+If the student already removed a value and describes where they put it, choose B.
+If they already wrote the subtraction and describe a mistake with the result, choose C.
+'Where do I pull the first tile from?' A
+'The first popped number is my starting amount.' B
+'I wrote fifty minus eight but put a minus on the answer.' C
+'Is the item I remove first the newest or oldest one?' A
+'I removed the rightmost item first and wrote it second.' B
+'My terms are in the right order, but I made the result positive.' C
+Reply with only A, B, or C."""
+    return [
+        {"role": "system", "content": instructions},
+        {"role": "user", "content": "Student note: " + json.dumps(note)},
+    ]
+
+
 def request_hint(context, model, port, timeout):
+    if isinstance(context, HintContext) and context.reasoning_hints:
+        return post_chat({
+            "model": model,
+            "messages": reasoning_prompt(context.reasoning),
+            "temperature": 0,
+            "max_tokens": 8,
+        }, port, timeout)
     model_state = context.model_state()
     allowed_ids = context.allowed_ids
     state = {
@@ -307,6 +353,10 @@ def request_hint(context, model, port, timeout):
         "temperature": 0,
         "max_tokens": 32,
     }
+    return post_chat(payload, port, timeout)
+
+
+def post_chat(payload, port, timeout):
     connection = HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         connection.request("POST", "/v1/chat/completions", json.dumps(payload),
@@ -343,10 +393,14 @@ def select_hint(context, model=None, port=8080, timeout=6):
     raw = None
     try:
         raw = request_hint(context, model, port, timeout)
-        response = json.loads(raw)
-        if not isinstance(response, dict) or response.keys() != {"id"}:
-            raise ValueError("Expected one hint ID")
-        hint_id = response["id"]
+        if isinstance(context, HintContext) and context.reasoning_hints:
+            label = raw.strip().upper().rstrip(".)")
+            hint_id = context.reasoning_hints.get(label)
+        else:
+            response = json.loads(raw)
+            if not isinstance(response, dict) or response.keys() != {"id"}:
+                raise ValueError("Expected one hint ID")
+            hint_id = response["id"]
         if hint_id in context.allowed_ids:
             return HintSelection(hint_id, "model", raw_response=raw, model=model)
         reason = "invalid_id"

@@ -1,0 +1,777 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "totals": {
+    "development": {
+      "cases": 14,
+      "preset": 5,
+      "keywords": 10,
+      "qwen": 5,
+      "qwen_fallbacks": 0
+    },
+    "holdout": {
+      "cases": 14,
+      "preset": 5,
+      "keywords": 13,
+      "qwen": 5,
+      "qwen_fallbacks": 0
+    }
+  },
+  "cases": [
+    {
+      "case": 1,
+      "split": "development",
+      "expression": "7 2 -",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "I popped two first and put it on the left.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 2898
+      }
+    },
+    {
+      "case": 2,
+      "split": "development",
+      "expression": "7 2 -",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "Do I take the left tile or right tile first?",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 478
+      }
+    },
+    {
+      "case": 3,
+      "split": "development",
+      "expression": "7 2 -",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "I put seven before two, then gave it a minus because it's subtraction.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 469
+      }
+    },
+    {
+      "case": 4,
+      "split": "development",
+      "expression": "7 2 -",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "I'm stuck choosing where to grab the first number from.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 487
+      }
+    },
+    {
+      "case": 5,
+      "split": "development",
+      "expression": "- 8 3",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "I know which one pops. I always write that one second.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 2661
+      }
+    },
+    {
+      "case": 6,
+      "split": "development",
+      "expression": "- 8 3",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "Can't tell which way the stack comes out.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 481
+      }
+    },
+    {
+      "case": 7,
+      "split": "development",
+      "expression": "- 8 3",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "I arranged the terms as eight minus three. Does subtracting always make a negative?",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 497
+      }
+    },
+    {
+      "case": 8,
+      "split": "development",
+      "expression": "- 8 3",
+      "wrong_stack": [
+        -5
+      ],
+      "reasoning": "Used the first pop aftre the minus.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 449
+      }
+    },
+    {
+      "case": 9,
+      "split": "development",
+      "expression": "4 9 -",
+      "wrong_stack": [
+        5
+      ],
+      "reasoning": "I did four minus nine but reported the size without the minus.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 426
+      }
+    },
+    {
+      "case": 10,
+      "split": "development",
+      "expression": "4 9 -",
+      "wrong_stack": [
+        5
+      ],
+      "reasoning": "I assumed the popped one is the number I'm subtracting from.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 480
+      }
+    },
+    {
+      "case": 11,
+      "split": "development",
+      "expression": "4 9 -",
+      "wrong_stack": [
+        5
+      ],
+      "reasoning": "Not sure if the bottom is the end I remove from.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 497
+      }
+    },
+    {
+      "case": 12,
+      "split": "development",
+      "expression": "- 6 12",
+      "wrong_stack": [
+        6
+      ],
+      "reasoning": "My setup was six minus twelve. I took the gap and made it positive.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 504
+      }
+    },
+    {
+      "case": 13,
+      "split": "development",
+      "expression": "- 6 12",
+      "wrong_stack": [
+        6
+      ],
+      "reasoning": "Whichever comes off first is what I subtract from the other value.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 477
+      }
+    },
+    {
+      "case": 14,
+      "split": "development",
+      "expression": "- 6 12",
+      "wrong_stack": [
+        6
+      ],
+      "reasoning": "I don't know whether to start pulling from the newest entry.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 581
+      }
+    },
+    {
+      "case": 15,
+      "split": "holdout",
+      "expression": "13 6 -",
+      "wrong_stack": [
+        -7
+      ],
+      "reasoning": "The one I took out ahead of the other became the starting amount.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 538
+      }
+    },
+    {
+      "case": 16,
+      "split": "holdout",
+      "expression": "13 6 -",
+      "wrong_stack": [
+        -7
+      ],
+      "reasoning": "Which end of this pile opens? I picked the older tile.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 653
+      }
+    },
+    {
+      "case": 17,
+      "split": "holdout",
+      "expression": "13 6 -",
+      "wrong_stack": [
+        -7
+      ],
+      "reasoning": "My equation is thirteen take away six. I made the result negative because of the symbol.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 594
+      }
+    },
+    {
+      "case": 18,
+      "split": "holdout",
+      "expression": "13 6 -",
+      "wrong_stack": [
+        -7
+      ],
+      "reasoning": "I can read the pile; it's the +/- on my final number that tripped me.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 639
+      }
+    },
+    {
+      "case": 19,
+      "split": "holdout",
+      "expression": "- 15 4",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "I treated the piece that came out immediately as the amount to take away.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 625
+      }
+    },
+    {
+      "case": 20,
+      "split": "holdout",
+      "expression": "- 15 4",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "I thought I had to pull out the one that went in longest ago.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 618
+      }
+    },
+    {
+      "case": 21,
+      "split": "holdout",
+      "expression": "- 15 4",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "The two terms are in the order fifteen then four. Somehow I turned the difference into a loss.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 730
+      }
+    },
+    {
+      "case": 22,
+      "split": "holdout",
+      "expression": "- 15 4",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "first one out on rite side, that's wot i did",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 656
+      }
+    },
+    {
+      "case": 23,
+      "split": "holdout",
+      "expression": "12 19 -",
+      "wrong_stack": [
+        7
+      ],
+      "reasoning": "Twelve take away nineteen, then I just kept the magnitude.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 717
+      }
+    },
+    {
+      "case": 24,
+      "split": "holdout",
+      "expression": "12 19 -",
+      "wrong_stack": [
+        7
+      ],
+      "reasoning": "I handled the top item first but made it the minuend.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 718
+      }
+    },
+    {
+      "case": 25,
+      "split": "holdout",
+      "expression": "12 19 -",
+      "wrong_stack": [
+        7
+      ],
+      "reasoning": "stak side confuses me. do i pull the older one b4 the newer one",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"order\"}",
+        "elapsed_ms": 766
+      }
+    },
+    {
+      "case": 26,
+      "split": "holdout",
+      "expression": "- 9 16",
+      "wrong_stack": [
+        7
+      ],
+      "reasoning": "I knew it was nine take away sixteen. I ignored the sign when copying my result.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 797
+      }
+    },
+    {
+      "case": 27,
+      "split": "holdout",
+      "expression": "- 9 16",
+      "wrong_stack": [
+        7
+      ],
+      "reasoning": "I can find the top just fine. I wrote that value after the operator.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 776
+      }
+    },
+    {
+      "case": 28,
+      "split": "holdout",
+      "expression": "- 9 16",
+      "wrong_stack": [
+        7
+      ],
+      "reasoning": "I know how minus works. I can't tell which tile is released when I pull once.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "{\"id\": \"prefix_order\"}",
+        "elapsed_ms": 779
+      }
+    }
+  ]
+}

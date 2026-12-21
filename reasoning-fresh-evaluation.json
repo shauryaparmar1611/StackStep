@@ -1,0 +1,500 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "totals": {
+    "fresh": {
+      "cases": 18,
+      "preset": 6,
+      "keywords": 7,
+      "qwen": 17,
+      "qwen_fallbacks": 0
+    }
+  },
+  "cases": [
+    {
+      "case": 1,
+      "split": "fresh",
+      "expression": "18 7 -",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "I understand how to place the values once removed. What does the top of a horizontal stack mean?",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "pop_top",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "A",
+        "elapsed_ms": 368
+      }
+    },
+    {
+      "case": 2,
+      "split": "fresh",
+      "expression": "18 7 -",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "I removed the rightmost tile. I made that my starting number.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 308
+      }
+    },
+    {
+      "case": 3,
+      "split": "fresh",
+      "expression": "18 7 -",
+      "wrong_stack": [
+        -11
+      ],
+      "reasoning": "I wrote eighteen minus seven, but wrote a minus sign in front of the number I got.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "subtract_calculation",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "C",
+        "elapsed_ms": 415
+      }
+    },
+    {
+      "case": 4,
+      "split": "fresh",
+      "expression": "- 21 13",
+      "wrong_stack": [
+        -8
+      ],
+      "reasoning": "I know which tile is on top, but I put the one I removed first after the minus.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": false
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 355
+      }
+    },
+    {
+      "case": 5,
+      "split": "fresh",
+      "expression": "- 21 13",
+      "wrong_stack": [
+        -8
+      ],
+      "reasoning": "The order was twenty-one take away thirteen. I somehow wrote the opposite of what I calculated.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "subtract_calculation",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "C",
+        "elapsed_ms": 349
+      }
+    },
+    {
+      "case": 6,
+      "split": "fresh",
+      "expression": "- 21 13",
+      "wrong_stack": [
+        -8
+      ],
+      "reasoning": "I see the right-to-left arrow for reading the expression. Does that also tell me where to pull from the pile?",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "pop_top",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "A",
+        "elapsed_ms": 465
+      }
+    },
+    {
+      "case": 7,
+      "split": "fresh",
+      "expression": "11 24 -",
+      "wrong_stack": [
+        13
+      ],
+      "reasoning": "I subtracted twenty-four from eleven and copied just the distance between those numbers.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "subtract_calculation",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "C",
+        "elapsed_ms": 313
+      }
+    },
+    {
+      "case": 8,
+      "split": "fresh",
+      "expression": "11 24 -",
+      "wrong_stack": [
+        13
+      ],
+      "reasoning": "The sign is fine once I have the two tiles. I don't know which end of the stack to grab.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": false
+      },
+      "qwen": {
+        "hint": "pop_top",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "A",
+        "elapsed_ms": 418
+      }
+    },
+    {
+      "case": 9,
+      "split": "fresh",
+      "expression": "11 24 -",
+      "wrong_stack": [
+        13
+      ],
+      "reasoning": "I pulled from the right. I wrote that value before the minus.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 401
+      }
+    },
+    {
+      "case": 10,
+      "split": "fresh",
+      "expression": "- 14 25",
+      "wrong_stack": [
+        11
+      ],
+      "reasoning": "Do i unstack from where i added the last tile or from the other side",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "pop_top",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "A",
+        "elapsed_ms": 347
+      }
+    },
+    {
+      "case": 11,
+      "split": "fresh",
+      "expression": "- 14 25",
+      "wrong_stack": [
+        11
+      ],
+      "reasoning": "The order off the stack makes sense. I made the first pop the subtrahend.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 324
+      }
+    },
+    {
+      "case": 12,
+      "split": "fresh",
+      "expression": "- 14 25",
+      "wrong_stack": [
+        11
+      ],
+      "reasoning": "I kept fourteen before twenty-five. I thought the answer was the positive gap between them.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "subtract_calculation",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "C",
+        "elapsed_ms": 376
+      }
+    },
+    {
+      "case": 13,
+      "split": "fresh",
+      "expression": "20 3 -",
+      "wrong_stack": [
+        -17
+      ],
+      "reasoning": "My arithmetic is fine. I treated the top tile as the amount I start with.",
+      "goal": "placement",
+      "expected": "order",
+      "preset": {
+        "hint": "order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": false
+      },
+      "qwen": {
+        "hint": "order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 393
+      }
+    },
+    {
+      "case": 14,
+      "split": "fresh",
+      "expression": "20 3 -",
+      "wrong_stack": [
+        -17
+      ],
+      "reasoning": "I got the subtraction part but i can never tell which comes off first.",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "pop_top",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "A",
+        "elapsed_ms": 326
+      }
+    },
+    {
+      "case": 15,
+      "split": "fresh",
+      "expression": "20 3 -",
+      "wrong_stack": [
+        -17
+      ],
+      "reasoning": "I wrote twenty minus three. I thought the operation meant the result needed a dash.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "order",
+        "match": false
+      },
+      "qwen": {
+        "hint": "order",
+        "match": false,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 313
+      }
+    },
+    {
+      "case": 16,
+      "split": "fresh",
+      "expression": "- 17 28",
+      "wrong_stack": [
+        11
+      ],
+      "reasoning": "I arranged it as seventeen minus twenty-eight. Lost the negative when I typed the result.",
+      "goal": "calculation",
+      "expected": "subtract_calculation",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": true
+      },
+      "qwen": {
+        "hint": "subtract_calculation",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "C",
+        "elapsed_ms": 349
+      }
+    },
+    {
+      "case": 17,
+      "split": "fresh",
+      "expression": "- 17 28",
+      "wrong_stack": [
+        11
+      ],
+      "reasoning": "Before I write either operand, do I remove the oldest item first?",
+      "goal": "pop",
+      "expected": "pop_top",
+      "preset": {
+        "hint": "prefix_order",
+        "match": false
+      },
+      "keywords": {
+        "hint": "pop_top",
+        "match": true
+      },
+      "qwen": {
+        "hint": "pop_top",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "A",
+        "elapsed_ms": 339
+      }
+    },
+    {
+      "case": 18,
+      "split": "fresh",
+      "expression": "- 17 28",
+      "wrong_stack": [
+        11
+      ],
+      "reasoning": "I took the last added item correctly but wrote the other one to the left of the sign.",
+      "goal": "placement",
+      "expected": "prefix_order",
+      "preset": {
+        "hint": "prefix_order",
+        "match": true
+      },
+      "keywords": {
+        "hint": "subtract_calculation",
+        "match": false
+      },
+      "qwen": {
+        "hint": "prefix_order",
+        "match": true,
+        "source": "model",
+        "reason": null,
+        "raw": "B",
+        "elapsed_ms": 358
+      }
+    }
+  ]
+}

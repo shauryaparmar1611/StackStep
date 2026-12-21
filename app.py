@@ -1,6 +1,7 @@
 import os
 import re
 import secrets
+from dataclasses import replace
 from hashlib import blake2s
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from flask import Flask, abort, redirect, render_template, request, session, url
 
 from activities import ACTIVITIES, MAX_EXPRESSION_LENGTH, POSTFIX_EXAMPLES
 from conversion import ConversionState
-from hints import HELP_CHOICES, conversion_hint_context, hint_context, select_hint
+from hints import HELP_CHOICES, MAX_REASONING_LENGTH, conversion_hint_context, hint_context, select_hint
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), MAX_CONTENT_LENGTH=4096,
@@ -48,7 +49,11 @@ def parse_conversion(output, operators):
     )
 
 
-@app.get("/", defaults={"mode": "postfix"})
+@app.get("/")
+def home():
+    return render_template("home.html", activities=ACTIVITIES)
+
+
 @app.get("/<mode>")
 @app.post("/<action>", defaults={"mode": "postfix"})
 @app.post("/<mode>/<action>")
@@ -58,17 +63,21 @@ def lesson(mode, action=None):
         abort(404)
     activity = ACTIVITIES[mode]
     base = "" if mode == "postfix" else f"/{mode}"
-    home = base or "/"
+    practice_url = url_for("lesson", mode=mode, _method="GET")
     prefix = f"{mode}-" if base else ""
     number_key, step_key = f"{prefix}number", f"{prefix}step"
     custom_key, revision_key = f"{prefix}custom", f"{prefix}revision"
     misses_key = f"{prefix}misses"
+    hints_key = f"{prefix}hint_count"
+    hinted_steps_key = f"{prefix}hinted_steps"
+    repeated_misses_key = f"{prefix}repeated_misses"
+    score_keys = (misses_key, hints_key, hinted_steps_key, repeated_misses_key)
     custom_error = custom_input = ""
 
     if action == "reset":
-        for key in (number_key, step_key, custom_key, revision_key, misses_key):
+        for key in (number_key, step_key, custom_key, revision_key, *score_keys):
             session.pop(key, None)
-        return redirect(home, 303)
+        return redirect(practice_url, 303)
     if action == "custom":
         custom_input = request.form.get("expression", "")
         try:
@@ -76,19 +85,21 @@ def lesson(mode, action=None):
         except ValueError as exc:
             custom_error = str(exc)
         else:
-            session.pop(misses_key, None)
+            for key in score_keys:
+                session.pop(key, None)
             session[step_key] = 0
             session[revision_key] = secrets.token_hex(8)
-            return redirect(home, 303)
+            return redirect(practice_url, 303)
     if action == "example":
         chosen = request.form.get("example", type=int)
         if chosen is not None and 0 <= chosen < len(activity.examples):
-            session.pop(misses_key, None)
+            for key in score_keys:
+                session.pop(key, None)
             session[number_key] = chosen
             session[step_key] = 0
             session.pop(custom_key, None)
             session.pop(revision_key, None)
-            return redirect(home, 303)
+            return redirect(practice_url, 303)
         custom_error = "Choose an example from the list."
 
     number = session.get(number_key, 0)
@@ -106,6 +117,8 @@ def lesson(mode, action=None):
     token = tokens[token_index] if token_index is not None else None
     cursor = f"{prefix}{session.get(revision_key, number)}-{step}"
     error = raw = raw_operators = ""
+    reasoning = ""
+    reasoning_available = not activity.conversion and token == "-"
     hint = None
     help_choice = request.form.get("help_choice", "decide")
     if help_choice not in HELP_CHOICES:
@@ -116,18 +129,22 @@ def lesson(mode, action=None):
             error = "The lesson changed. Check the current step and try again."
         elif action in ("next", "retry"):
             if complete and action == "next" and not last and not custom:
-                session.pop(misses_key, None)
+                for key in score_keys:
+                    session.pop(key, None)
                 session[number_key] = number + 1
                 session[step_key] = 0
             elif complete and action == "retry" and custom:
-                session.pop(misses_key, None)
+                for key in score_keys:
+                    session.pop(key, None)
                 session[step_key] = 0
                 session[revision_key] = secrets.token_hex(8)
-            return redirect(home, 303)
+            return redirect(practice_url, 303)
         elif not complete:
             limit = MAX_CONVERSION_PREDICTION if activity.conversion else 100
             raw = request.form.get("prediction", "")[:limit + 1]
             raw_operators = request.form.get("operators", "")[:MAX_CONVERSION_PREDICTION + 1]
+            if reasoning_available:
+                reasoning = request.form.get("reasoning", "")[:MAX_REASONING_LENGTH].strip()
             try:
                 guess = parse_conversion(raw, raw_operators) if activity.conversion else parse_stack(raw)
             except ValueError as exc:
@@ -142,25 +159,40 @@ def lesson(mode, action=None):
                 else:
                     context = hint_context(tokens, token_index, current, guess, history[step],
                                            help_choice, prefix=activity.reverse, custom=bool(custom))
+                    context = replace(context, reasoning=reasoning)
                 hint = select_hint(context, model=app.config["HINT_MODEL"])
+                session[hints_key] = session.get(hints_key, 0) + 1
+                hinted_steps = session.get(hinted_steps_key, [])
+                if step not in hinted_steps:
+                    session[hinted_steps_key] = [*hinted_steps, step]
                 app.logger.info("Hint source=%s id=%s reason=%s",
                                 hint.source, hint.hint_id, hint.reason)
             elif guess == history[step]:
                 session[step_key] = step + 1
-                return redirect(home, 303)
+                return redirect(practice_url, 303)
             elif not error:
                 misses = session.get(misses_key, [])
                 if step not in misses:
                     session[misses_key] = [*misses, step]
+                else:
+                    repeated_misses = session.get(repeated_misses_key, [])
+                    if step not in repeated_misses:
+                        session[repeated_misses_key] = [*repeated_misses, step]
                 error = ("Try again. Your output and operator stack are unchanged."
                          if activity.conversion else "Try again. Your stack is unchanged.")
 
-    misses = session.get(misses_key, [])
-    attempted = step + int(step in misses)
-    first_try = attempted - len(misses)
-    score = round(100 * first_try / attempted) if attempted else None
+    retried = set(session.get(misses_key, []))
+    hinted = set(session.get(hinted_steps_key, []))
+    repeated_misses = set(session.get(repeated_misses_key, []))
+    completed_steps = set(range(step))
+    full_credit = len(completed_steps - retried - hinted)
+    half_credit = len(completed_steps & (hinted | (retried - repeated_misses)))
+    hint_count = session.get(hints_key, 0)
+    penalty = (hint_count // 3) * 0.5
+    score = max(0, full_credit + half_credit * 0.5 - penalty)
     return render_template("lesson.html", tokens=tokens, current=current, step=step,
-                           first_try=first_try, attempted=attempted, score=score, misses=misses,
+                           full_credit=full_credit, half_credit=half_credit, score=score,
+                           assisted_steps=retried | hinted, hint_count=hint_count,
                            token_index=token_index, token=token, total_steps=len(history),
                            number=number, total=len(activity.examples),
                            complete=complete, mode=mode, base=base, activity=activity,
@@ -169,7 +201,9 @@ def lesson(mode, action=None):
                            custom_error=custom_error, max_expression_length=MAX_EXPRESSION_LENGTH,
                            last=last, cursor=cursor, error=error, hint=hint, raw=raw,
                            raw_operators=raw_operators, max_prediction=MAX_CONVERSION_PREDICTION,
-                           help_choice=help_choice, help_choices=HELP_CHOICES)
+                           help_choice=help_choice, help_choices=HELP_CHOICES,
+                           reasoning=reasoning, reasoning_available=reasoning_available,
+                           max_reasoning_length=MAX_REASONING_LENGTH)
 
 
 @app.after_request
