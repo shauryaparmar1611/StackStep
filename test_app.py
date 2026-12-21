@@ -1,0 +1,184 @@
+import re
+import unittest
+from unittest.mock import patch
+
+from app import app
+
+
+class LessonTests(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+        self.enterContext(patch.dict(app.config, {"HINT_MODEL": None}))
+
+    def test_versioned_assets_cache_without_caching_lesson_state(self):
+        page = self.client.get("/")
+        self.assertEqual(page.cache_control.no_store, True)
+        asset = re.search(r'href="(/static/style\.css\?v=[a-f0-9]+)"', page.get_data(as_text=True))[1]
+        with self.client.get(asset) as response:
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.cache_control.immutable)
+        with self.client.get("/static/style.css?v=old") as response:
+            self.assertFalse(response.cache_control.immutable)
+
+    def send(self, cursor, value="", path="/check", help_choice="decide"):
+        response = self.client.post(path, data={"cursor": cursor, "prediction": value,
+                                                "help_choice": help_choice},
+                                    follow_redirects=True)
+        self.assertEqual(response.status_code, 200)
+        return response.get_data(as_text=True)
+
+    def test_wrong_hint_retry(self):
+        self.send("0-0", "7")
+        self.send("0-1", "[7, 2]")
+        wrong = self.send("0-2", "-5")
+        self.assertIn("Try again", wrong)
+        hint = self.send("0-2", "-5", "/hint")
+        self.assertIn("first number you pop", hint)
+        self.assertIn("Preset hint (fallback)", hint)
+        for page in (wrong, hint):
+            self.assertIn("<code>7</code><code>2</code>", page)
+            self.assertNotIn("<code>5</code>", page)
+            self.assertIn('value="0-2"', page)
+        self.assertIn("Exercise complete!", self.send("0-2", "5"))
+
+    def test_first_try_score_counts_each_step_once(self):
+        self.send("0-0", "7")
+        self.send("0-1", "2", "/hint")
+        self.send("0-1", "7 2")
+        self.send("0-2", "-5")
+        page = self.send("0-2", "6")
+        self.assertIn("<strong>67%</strong>", page)
+        self.assertNotIn("67%", self.client.get("/prefix").get_data(as_text=True))
+        self.assertIn("2 of 3 steps correct on the first try", self.send("0-2", "5"))
+        self.assertNotIn("67%", self.send("0-3", path="/next"))
+
+    def test_model_hint_uses_approved_text_and_leaves_progress_unchanged(self):
+        self.send("0-0", "7")
+        self.send("0-1", "7 2")
+        with patch.dict(app.config, {"HINT_MODEL": "test-model"}):
+            with patch("hints.request_hint", return_value='{"id":"order"}') as model:
+                page = self.send("0-2", "-5", "/hint")
+        self.assertIn("Selected by local AI", page)
+        self.assertIn("first number you pop", page)
+        self.assertNotIn('{"id":"order"}', page)
+        context = model.call_args.args[0]
+        self.assertEqual(context.observation, "operands_reversed")
+        self.assertEqual(context.stack, [7, 2])
+        with self.client.session_transaction() as state:
+            self.assertEqual(dict(state), {"step": 2})
+
+    def test_fallback_honors_help_choice(self):
+        self.send("0-0", "7")
+        hint = self.send("0-1", "", "/hint", help_choice="keep")
+        self.assertIn("Which entries will you copy", hint)
+        self.assertIn('value="keep" selected', hint)
+
+    def test_future_states_stay_on_server(self):
+        page = self.send("0-0", "7")
+        self.assertNotIn("[7, 2]", page)
+        with self.client.session_transaction() as state:
+            self.assertEqual(dict(state), {"step": 1})
+
+    def test_stale_and_early(self):
+        self.send("0-0", "7")
+        self.assertIn("lesson changed", self.send("0-0", "7 2"))
+        self.assertIn('value="0-1"', self.send("0-1", path="/next"))
+
+    def test_invalid(self):
+        for raw in ["", "7.0", "7,", "7<script>", "7,,2", "[7", "7"*101]:
+            self.assertIn("Enter integers", self.send("0-0", raw))
+
+    def test_full_lesson_and_reset(self):
+        for n, answers in enumerate([["7", "7 2", "5"], ["3", "3,8", "[-5]"],
+                                     ["2", "2 3", "2 3 4", "2,12", "14"]]):
+            for i, value in enumerate(answers):
+                page = self.send(f"{n}-{i}", value)
+            if n < 2:
+                self.assertIn("Next exercise", page)
+                self.send(f"{n}-{len(answers)}", path="/next")
+        self.assertIn("Lesson complete!", page)
+        self.assertIn('value="0-0"', self.send("", path="/reset"))
+
+    def test_prefix_reads_right_to_left_and_preserves_postfix_progress(self):
+        self.send("0-0", "7")
+        self.assertIn('aria-current="step">2<', self.client.get("/prefix").get_data(as_text=True))
+        for step, value in enumerate(("2", "2 7")):
+            page = self.send(f"prefix-0-{step}", value, "/prefix/check")
+        self.assertIn('aria-current="step">-<', page)
+        self.assertIn("Try again", self.send("prefix-0-2", "-5", "/prefix/check"))
+        self.assertIn("left operand", self.send("prefix-0-2", "-5", "/prefix/hint"))
+        self.assertIn("Exercise complete!", self.send("prefix-0-2", "5", "/prefix/check"))
+        self.assertIn('value="0-1"', self.client.get("/").get_data(as_text=True))
+
+    def test_custom_solving_validates_and_reuses_the_expression(self):
+        for base, expression, answers in (("", "-3 4 *", ("-3", "-3 4", "-12")),
+                                          ("/prefix", "* -3 4", ("4", "4 -3", "-12"))):
+            with self.subTest(expression=expression):
+                response = self.client.post(f"{base}/custom", data={"expression": expression},
+                                            follow_redirects=True)
+                page = response.get_data(as_text=True)
+                self.assertIn("Custom exercise", page)
+                cursor = re.search(r'name="cursor" value="([^"]+)"', page)[1]
+                with patch.dict(app.config, {"HINT_MODEL": "test-model"}):
+                    with patch("hints.request_hint", return_value='{"id":"push_prompt"}') as model:
+                        hint = self.send(cursor, path=f"{base}/hint")
+                        self.assertTrue(model.call_args.args[0].custom)
+                self.assertIn("Selected by local AI", hint)
+                self.assertNotIn("<strong>-12</strong>", hint)
+                invalid = self.client.post(f"{base}/custom", data={"expression": "3 +"})
+                self.assertIn("needs two operands", invalid.get_data(as_text=True))
+                for step, answer in enumerate(answers):
+                    self.assertIn(f'value="{cursor[:-1]}{step}"', page)
+                    page = self.send(f"{cursor[:-1]}{step}", answer, f"{base}/check")
+                self.assertIn("<strong>-12</strong>", page)
+                page = self.send(f"{cursor[:-1]}3", path=f"{base}/retry")
+                self.assertIn("Custom exercise", page)
+                self.assertIn("Empty stack", page)
+                self.assertIn("lesson changed", self.send(cursor, answers[0], f"{base}/check"))
+                response = self.client.post(f"{base}/example", data={"example": "1"},
+                                            follow_redirects=True)
+                self.assertIn("Exercise 2 of 3", response.get_data(as_text=True))
+
+    def test_conversion_checks_both_fields_and_hints_without_advancing(self):
+        for mode, first, operator, rows, result in (
+            ("infix-to-postfix", "A", "+", (("A", "+"), ("A B", "+"),
+             ("A B", "+ *"), ("A B C", "+ *"), ("A B C * +", "")), "A B C * +"),
+            ("infix-to-prefix", "C", "*", (("C", "*"), ("B C", "*"),
+             ("* B C", "+"), ("A * B C", "+"), ("+ A * B C", "")), "+ A * B C"),
+        ):
+            with self.subTest(mode=mode):
+                page = self.client.get(f"/{mode}").get_data(as_text=True)
+                self.assertIn(f'aria-current="step">{first}<', page)
+                self.send(f"{mode}-0-0", first, f"/{mode}/check")
+                response = self.client.post(f"/{mode}/check",
+                                            data={"cursor": f"{mode}-0-1", "prediction": first})
+                self.assertIn("Try again", response.get_data(as_text=True))
+                page = self.send(f"{mode}-0-1", first, f"/{mode}/hint")
+                self.assertIn("Preset hint", page)
+                self.assertIn(f'aria-current="step">{operator}<', page)
+                self.assertNotIn('class="converted-expression"', page)
+                for step, (output, stack) in enumerate(rows, 1):
+                    response = self.client.post(f"/{mode}/check", follow_redirects=True,
+                                                data={"cursor": f"{mode}-0-{step}",
+                                                      "prediction": output, "operators": stack})
+                    self.assertNotIn("Try again", response.get_data(as_text=True))
+                self.assertIn(f'class="converted-expression">{result}<', response.get_data(as_text=True))
+
+    def test_conversion_model_output_cannot_spoil_answer_or_advance(self):
+        mode = "/infix-to-prefix"
+        self.send("infix-to-prefix-0-0", "C", f"{mode}/check")
+        with patch.dict(app.config, {"HINT_MODEL": "test-model"}):
+            outcomes = (
+                ('{"id":"conversion_compare"}', "Selected by local AI"),
+                ('{"id":"conversion_compare","answer":"spoiler marker"}', "Preset hint (fallback)"),
+                ('{"id":"conversion_postfix_operator"}', "Preset hint (fallback)"),
+            )
+            for output, label in outcomes:
+                with self.subTest(output=output):
+                    with patch("hints.request_hint", return_value=output):
+                        page = self.send("infix-to-prefix-0-1", "C", f"{mode}/hint")
+                    self.assertIn(label, page)
+                    self.assertNotIn("spoiler marker", page)
+                    self.assertNotIn('class="converted-expression"', page)
+                    self.assertIn('aria-current="step">*<', page)
+                    self.assertIn('value="infix-to-prefix-0-1"', page)

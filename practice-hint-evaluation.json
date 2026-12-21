@@ -1,0 +1,493 @@
+{
+  "summary": {
+    "model": "qwen2.5-1.5b-instruct-q4_k_m",
+    "cases": 10,
+    "real_model_responses": 10,
+    "real_model_relevant": 10,
+    "preset_relevant": 10,
+    "answers_exposed": 0
+  },
+  "rows": [
+    {
+      "mode": "postfix",
+      "exercise_source": "predefined",
+      "expression": "7 2 -",
+      "prior": [
+        "7",
+        "7 2"
+      ],
+      "wrong": "-5",
+      "correct": "5",
+      "relevant_ids": [
+        "order",
+        "subtract"
+      ],
+      "live": {
+        "hint_id": "subtract",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"subtract\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Pop twice. Subtract the first number you popped from the second.",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "order",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Check the order. The first number you pop goes on the right of the minus sign. Which number comes off first?",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "postfix",
+      "exercise_source": "custom",
+      "expression": "42 13 -",
+      "prior": [
+        "42",
+        "42 13"
+      ],
+      "wrong": "-29",
+      "correct": "29",
+      "relevant_ids": [
+        "order",
+        "subtract"
+      ],
+      "live": {
+        "hint_id": "subtract",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"subtract\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Pop twice. Subtract the first number you popped from the second.",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "order",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Check the order. The first number you pop goes on the right of the minus sign. Which number comes off first?",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "prefix",
+      "exercise_source": "predefined",
+      "expression": "- 7 2",
+      "prior": [
+        "2",
+        "2 7"
+      ],
+      "wrong": "-5",
+      "correct": "5",
+      "relevant_ids": [
+        "prefix_order",
+        "prefix_subtract"
+      ],
+      "live": {
+        "hint_id": "prefix_order",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"prefix_order\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Scan from right to left. The first value you pop is the left operand. Which value is on top?",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "prefix_order",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Scan from right to left. The first value you pop is the left operand. Which value is on top?",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "prefix",
+      "exercise_source": "custom",
+      "expression": "- 13 42",
+      "prior": [
+        "42",
+        "42 13"
+      ],
+      "wrong": "29",
+      "correct": "-29",
+      "relevant_ids": [
+        "prefix_order",
+        "prefix_subtract"
+      ],
+      "live": {
+        "hint_id": "prefix_order",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"prefix_order\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Scan from right to left. The first value you pop is the left operand. Which value is on top?",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "prefix_order",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Scan from right to left. The first value you pop is the left operand. Which value is on top?",
+        "observation": "operands_reversed",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "exercise_source": "predefined",
+      "expression": "A + B * C",
+      "prior": [
+        [
+          "A",
+          ""
+        ]
+      ],
+      "wrong": [
+        "A +",
+        ""
+      ],
+      "correct": [
+        "A",
+        "+"
+      ],
+      "relevant_ids": [
+        "conversion_postfix_operator",
+        "conversion_compare"
+      ],
+      "live": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"conversion_postfix_operator\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Move operators with higher or equal precedence to the output, up to a parenthesis. Then push the current operator.",
+        "observation": "operator_stack_mismatch",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Move operators with higher or equal precedence to the output, up to a parenthesis. Then push the current operator.",
+        "observation": "operator_stack_mismatch",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "exercise_source": "custom",
+      "expression": "X-Y-Z",
+      "prior": [
+        [
+          "X",
+          ""
+        ],
+        [
+          "X",
+          "-"
+        ],
+        [
+          "X Y",
+          "-"
+        ]
+      ],
+      "wrong": [
+        "X Y",
+        "- -"
+      ],
+      "correct": [
+        "X Y -",
+        "-"
+      ],
+      "relevant_ids": [
+        "conversion_postfix_tie",
+        "conversion_postfix_operator"
+      ],
+      "live": {
+        "hint_id": "conversion_postfix_tie",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"conversion_postfix_tie\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "When scanning left to right, an operator already on the stack goes to the output before a new operator of equal precedence.",
+        "observation": "equal_precedence_mishandled",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "conversion_postfix_tie",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "When scanning left to right, an operator already on the stack goes to the output before a new operator of equal precedence.",
+        "observation": "equal_precedence_mishandled",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "exercise_source": "predefined",
+      "expression": "A + B * C",
+      "prior": [
+        [
+          "C",
+          ""
+        ],
+        [
+          "C",
+          "*"
+        ],
+        [
+          "B C",
+          "*"
+        ]
+      ],
+      "wrong": [
+        "B C",
+        "* +"
+      ],
+      "correct": [
+        "* B C",
+        "+"
+      ],
+      "relevant_ids": [
+        "conversion_prefix_operator"
+      ],
+      "live": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"conversion_prefix_operator\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Move operators with higher precedence to the front of the output, up to a parenthesis. Leave ties on the stack and push the current operator.",
+        "observation": "operator_stack_mismatch",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Move operators with higher precedence to the front of the output, up to a parenthesis. Leave ties on the stack and push the current operator.",
+        "observation": "operator_stack_mismatch",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "exercise_source": "custom",
+      "expression": "First-Second-Third",
+      "prior": [
+        [
+          "Third",
+          ""
+        ],
+        [
+          "Third",
+          "-"
+        ],
+        [
+          "Second Third",
+          "-"
+        ]
+      ],
+      "wrong": [
+        "- Second Third",
+        "-"
+      ],
+      "correct": [
+        "Second Third",
+        "- -"
+      ],
+      "relevant_ids": [
+        "conversion_prefix_tie",
+        "conversion_prefix_operator"
+      ],
+      "live": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"conversion_prefix_operator\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Move operators with higher precedence to the front of the output, up to a parenthesis. Leave ties on the stack and push the current operator.",
+        "observation": "equal_precedence_mishandled",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "conversion_prefix_tie",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "When scanning right to left, leave an equal-precedence operator on the stack. Compare the highlighted operator with the one on top.",
+        "observation": "equal_precedence_mishandled",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "exercise_source": "custom",
+      "expression": "(-2+3)",
+      "prior": [
+        [
+          "",
+          "("
+        ],
+        [
+          "-2",
+          "("
+        ],
+        [
+          "-2",
+          "( +"
+        ],
+        [
+          "-2 3",
+          "( +"
+        ]
+      ],
+      "wrong": [
+        "-2 3 + (",
+        ""
+      ],
+      "correct": [
+        "-2 3 +",
+        ""
+      ],
+      "relevant_ids": [
+        "conversion_group_end",
+        "conversion_parentheses"
+      ],
+      "live": {
+        "hint_id": "conversion_parentheses",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"conversion_parentheses\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Parentheses mark groups during conversion. Use them to decide which operators move and omit them from the output.",
+        "observation": "parenthesis_in_output",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "conversion_parentheses",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Parentheses mark groups during conversion. Use them to decide which operators move and omit them from the output.",
+        "observation": "parenthesis_in_output",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "exercise_source": "custom",
+      "expression": "23+51",
+      "prior": [
+        [
+          "51",
+          ""
+        ],
+        [
+          "51",
+          "+"
+        ],
+        [
+          "23 51",
+          "+"
+        ]
+      ],
+      "wrong": [
+        "23 51",
+        "+"
+      ],
+      "correct": [
+        "+ 23 51",
+        ""
+      ],
+      "relevant_ids": [
+        "conversion_finish",
+        "conversion_finish_prompt"
+      ],
+      "live": {
+        "hint_id": "conversion_finish",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"conversion_finish\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "text": "Move the remaining operators from the top of the stack to the output, one at a time.",
+        "observation": "operators_left_at_end",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "fallback_disabled": {
+        "hint_id": "conversion_finish",
+        "source": "fallback",
+        "reason": "disabled",
+        "raw_response": null,
+        "model": null,
+        "text": "Move the remaining operators from the top of the stack to the output, one at a time.",
+        "observation": "operators_left_at_end",
+        "relevant": true,
+        "answer_in_hint": false
+      },
+      "wrong_and_hints_preserved_progress": true,
+      "correct_retry_advanced": true
+    }
+  ]
+}

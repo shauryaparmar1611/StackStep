@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.stackstep-model/
+node_modules/
+learner-notes.local.md
+*.gguf

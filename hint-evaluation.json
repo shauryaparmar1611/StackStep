@@ -1,0 +1,345 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "case_count": 10,
+  "fixed_relevant": 10,
+  "menu_relevant": 10,
+  "model_answered": 10,
+  "model_relevant": 10,
+  "fallback_answered": 0,
+  "fallback_relevant": 0,
+  "rows": [
+    {
+      "case": 1,
+      "expression": "7 2 -",
+      "token_position": 3,
+      "prediction": [
+        -5
+      ],
+      "help_choice": "decide",
+      "observation": "operands_reversed",
+      "relevant_ids": [
+        "order",
+        "subtract"
+      ],
+      "fixed": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "subtract",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"subtract\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 2.252
+      }
+    },
+    {
+      "case": 2,
+      "expression": "3 8 -",
+      "token_position": 3,
+      "prediction": [
+        -5
+      ],
+      "help_choice": "decide",
+      "observation": "valid_negative_prediction",
+      "relevant_ids": [
+        "sign",
+        "order",
+        "subtract"
+      ],
+      "fixed": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "subtract",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"subtract\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 1.437
+      }
+    },
+    {
+      "case": 3,
+      "expression": "3 8 -",
+      "token_position": 3,
+      "prediction": [
+        5
+      ],
+      "help_choice": "decide",
+      "observation": "operands_reversed",
+      "relevant_ids": [
+        "order",
+        "subtract"
+      ],
+      "fixed": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "subtract",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"subtract\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 1.233
+      }
+    },
+    {
+      "case": 4,
+      "expression": "7 2 -",
+      "token_position": 3,
+      "prediction": null,
+      "help_choice": "operation",
+      "observation": "unknown",
+      "relevant_ids": [
+        "subtract",
+        "order"
+      ],
+      "fixed": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "subtract",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "subtract",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\"id\": \"subtract\"}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 0.944
+      }
+    },
+    {
+      "case": 5,
+      "expression": "2 3 4 * +",
+      "token_position": 4,
+      "prediction": [
+        12
+      ],
+      "help_choice": "decide",
+      "observation": "dropped_lower_entries",
+      "relevant_ids": [
+        "keep_operator",
+        "multiply"
+      ],
+      "fixed": {
+        "hint_id": "multiply",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "multiply",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "keep_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"keep_operator\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 1.368
+      }
+    },
+    {
+      "case": 6,
+      "expression": "2 3 4 * +",
+      "token_position": 4,
+      "prediction": [
+        2,
+        7
+      ],
+      "help_choice": "operation",
+      "observation": "unknown",
+      "relevant_ids": [
+        "multiply"
+      ],
+      "fixed": {
+        "hint_id": "multiply",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "multiply",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "multiply",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"multiply\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 1.005
+      }
+    },
+    {
+      "case": 7,
+      "expression": "2 3 4 * +",
+      "token_position": 4,
+      "prediction": null,
+      "help_choice": "keep",
+      "observation": "unknown",
+      "relevant_ids": [
+        "keep_operator",
+        "multiply"
+      ],
+      "fixed": {
+        "hint_id": "multiply",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "keep_operator",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "keep_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"keep_operator\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 0.992
+      }
+    },
+    {
+      "case": 8,
+      "expression": "2 3 4 * +",
+      "token_position": 5,
+      "prediction": [
+        24
+      ],
+      "help_choice": "operation",
+      "observation": "unknown",
+      "relevant_ids": [
+        "add"
+      ],
+      "fixed": {
+        "hint_id": "add",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "add",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "add",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"add\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 1.001
+      }
+    },
+    {
+      "case": 9,
+      "expression": "2 3 4 * +",
+      "token_position": 3,
+      "prediction": [
+        4
+      ],
+      "help_choice": "keep",
+      "observation": "dropped_preexisting_entries",
+      "relevant_ids": [
+        "keep_push",
+        "push"
+      ],
+      "fixed": {
+        "hint_id": "push",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "keep_push",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "keep_push",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"keep_push\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 1.226
+      }
+    },
+    {
+      "case": 10,
+      "expression": "7 2 -",
+      "token_position": 1,
+      "prediction": null,
+      "help_choice": "decide",
+      "observation": "unknown",
+      "relevant_ids": [
+        "push"
+      ],
+      "fixed": {
+        "hint_id": "push",
+        "relevant": true,
+        "spoiler": false
+      },
+      "menu": {
+        "hint_id": "push",
+        "relevant": true,
+        "spoiler": false
+      },
+      "selector": {
+        "hint_id": "push",
+        "source": "model",
+        "reason": null,
+        "raw_response": "{\n  \"id\": \"push\"\n}",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m",
+        "relevant": true,
+        "spoiler": false,
+        "seconds": 0.967
+      }
+    }
+  ]
+}
