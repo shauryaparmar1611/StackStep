@@ -6,10 +6,12 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from app import LESSONS
 from hints import fixed_hint, hint_context, menu_hint, select_hint
 from simulator import trace
 
+
+# Preserve the original expressions so this evaluation remains comparable.
+LESSONS = ("7 2 -", "3 8 -", "2 3 4 * +")
 
 # Exercise and step indexes are zero-based here.
 CASES = (

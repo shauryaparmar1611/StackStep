@@ -70,7 +70,7 @@ with sync_playwright() as p:
         field.fill("[5]")
         submit_while_scrolled(check)
         page.get_by_text("Next exercise").click()
-        for value in ["3", "3 8", "-5"]:
+        for value in ["2", "2 7", "-5"]:
             answer(value)
         page.get_by_text("Next exercise").click()
         fits()

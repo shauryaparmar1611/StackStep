@@ -29,6 +29,48 @@ class LessonTests(unittest.TestCase):
             self.assertEqual(state["step"], 2)
         self.assertIn("Exercise complete!", self.send("0-2", "5"))
 
+    def test_pop_order_hint_offers_a_fresh_follow_up_and_reports_unaided_result(self):
+        self.send("0-0", "7")
+        self.send("0-1", "7 2")
+        values = {"cursor": "0-2", "prediction": "-5", "reasoning": "Which end do I pop from?"}
+        with patch.dict(app.config, {"HINT_MODEL": "test-model"}):
+            with patch("hints.request_hint", return_value="A"):
+                page = self.client.post("/hint", data=values).get_data(as_text=True)
+        self.assertIn("Try a pop-order follow-up", page)
+        self.assertIn("9 4 -", page)
+        self.assertIn('value="0-2"', page)
+        page = self.send("0-2", "5")
+        self.assertIn("Try a pop-order follow-up", page)
+        self.assertIn("lesson changed", self.send("0-2", path="/twin"))
+        page = self.send("0-3", path="/twin")
+        self.assertIn("Pop-order follow-up", page)
+        self.assertIn("0 hints used", page)
+        cursor = re.search(r'name="cursor" value="([^"]+)"', page)[1].rsplit("-", 1)[0]
+        for step, answer in enumerate(("9", "9 4", "5")):
+            page = self.send(f"{cursor}-{step}", answer)
+        self.assertIn("follow-up subtraction on the first try without a hint", page)
+        self.assertNotIn("Try a pop-order follow-up", page)
+
+    def test_conversion_reasoning_routes_output_direction_without_advancing(self):
+        base = "/infix-to-prefix"
+        cursor = "infix-to-prefix-0"
+        for step, (prediction, operators) in enumerate((("C", ""), ("C", "*"), ("B C", "*"))):
+            self.client.post(f"{base}/check", data={"cursor": f"{cursor}-{step}",
+                             "prediction": prediction, "operators": operators})
+        fields = {"cursor": f"{cursor}-3", "prediction": "B C", "operators": "* +",
+                  "reasoning": "Which end of the output receives a popped operator?"}
+        with patch.dict(app.config, {"HINT_MODEL": "test-model"}):
+            with patch("hints.request_hint", return_value="D"):
+                page = self.client.post(f"{base}/hint", data=fields).get_data(as_text=True)
+            with patch("hints.request_hint", return_value="B"):
+                fallback = self.client.post(f"{base}/hint", data=fields).get_data(as_text=True)
+        self.assertIn("left end of the prefix output", page)
+        self.assertIn("Selected by local AI", page)
+        self.assertIn(f'value="{cursor}-3"', page)
+        self.assertIn("Preset hint (fallback)", fallback)
+        with self.client.session_transaction() as state:
+            self.assertNotIn(fields["reasoning"], str(dict(state)))
+
     def test_custom_input_messages_and_valid_signed_numbers_in_all_modes(self):
         exercises = (
             ("", "  -12   5  +  ", "1 @ +", "Unknown token"),
@@ -97,19 +139,30 @@ class LessonTests(unittest.TestCase):
         self.send("0-1", "7 2")
         self.send("0-2", "-5")
         page = self.send("0-2", "6")
-        self.assertIn("<strong>1.5/3</strong>", page)
-        self.assertNotIn("1.5/3", self.client.get("/prefix").get_data(as_text=True))
+        self.assertIn("<strong>1.75/3</strong>", page)
+        self.assertNotIn("1.75/3", self.client.get("/prefix").get_data(as_text=True))
         completed = self.send("0-2", "5")
-        self.assertIn("<strong>1.5/3</strong>", completed)
-        self.assertIn("1 full-credit · 1 half-credit", completed)
-        self.assertNotIn("1.5/3", self.send("0-3", path="/next"))
+        self.assertIn("<strong>1.75/3</strong>", completed)
+        self.assertIn("1 full-credit · 1 guided · 0 half-credit", completed)
+        self.assertNotIn("1.75/3", self.send("0-3", path="/next"))
 
-    def test_correct_second_check_earns_half_credit_with_or_without_a_hint(self):
+    def test_correct_second_check_receives_guided_credit_when_a_hint_was_used(self):
         self.send("0-0", "8")
         self.assertIn("<strong>0.5/3</strong>", self.send("0-0", "7"))
         self.send("0-1", "7")
         self.send("0-1", path="/hint")
-        self.assertIn("<strong>1/3</strong>", self.send("0-1", "7 2"))
+        self.assertIn("<strong>1.25/3</strong>", self.send("0-1", "7 2"))
+
+    def test_three_guided_steps_outscore_three_unaided_second_tries(self):
+        for step, correct in enumerate(("7", "7 2", "5")):
+            self.send(f"0-{step}", path="/hint")
+            guided = self.send(f"0-{step}", correct)
+        self.assertIn("<strong>1.75/3</strong>", guided)
+        self.send("", path="/reset")
+        for step, correct in enumerate(("7", "7 2", "5")):
+            self.send(f"0-{step}", "99")
+            retry = self.send(f"0-{step}", correct)
+        self.assertIn("<strong>1.5/3</strong>", retry)
 
     def test_hint_penalties_accumulate_and_reset_per_exercise(self):
         self.send("0-0", "7")
@@ -121,7 +174,7 @@ class LessonTests(unittest.TestCase):
                 self.assertIn(f"<strong>{expected}/3</strong>", page)
         self.assertIn("0 hints used", self.client.get("/prefix").get_data(as_text=True))
         self.assertIn("6 hints used", self.send("stale", path="/hint"))
-        self.assertIn("<strong>1.5/3</strong>", self.send("0-2", "5"))
+        self.assertIn("<strong>1.75/3</strong>", self.send("0-2", "5"))
         self.assertIn("6 hints used", self.send("0-3", path="/hint"))
         self.assertIn("0 hints used", self.send("0-3", path="/next"))
         for _ in range(3):
@@ -166,7 +219,7 @@ class LessonTests(unittest.TestCase):
             self.assertIn("Enter integers", self.send("0-0", raw))
 
     def test_full_lesson_and_reset(self):
-        for n, answers in enumerate([["7", "7 2", "5"], ["3", "3,8", "[-5]"],
+        for n, answers in enumerate([["7", "7 2", "5"], ["2", "2,7", "[-5]"],
                                      ["2", "2 3", "2 3 4", "2,12", "14"]]):
             for i, value in enumerate(answers):
                 page = self.send(f"{n}-{i}", value)

@@ -1,0 +1,329 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "cases": 16,
+  "live": 15,
+  "qwen_correct": 9,
+  "preset_correct": 6,
+  "rows": [
+    {
+      "mode": "infix-to-postfix",
+      "expression": "m*n+k",
+      "token": "+",
+      "wrong": [
+        "m n",
+        "* +"
+      ],
+      "note": "Does adding outrank multiplying? I let the star stay put.",
+      "expected": "conversion_postfix_operator",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "m*n+k",
+      "token": "+",
+      "wrong": [
+        "m n",
+        "* +"
+      ],
+      "note": "Star comes out for sure but do i write it ahead of m n?",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "g-h*j",
+      "token": "-",
+      "wrong": [
+        "h j",
+        "* -"
+      ],
+      "note": "I sent the star out after both variables, was that backwards?",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "g-h*j",
+      "token": "-",
+      "wrong": [
+        "h j",
+        "* -"
+      ],
+      "note": "I assumed minus was stronger so it covers the star.",
+      "expected": "conversion_prefix_operator",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "r+s*t",
+      "token": "*",
+      "wrong": [
+        "r s +",
+        "*"
+      ],
+      "note": "If something leaves the stack does it become the first thing on my answer line?",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "r+s*t",
+      "token": "*",
+      "wrong": [
+        "r s +",
+        "*"
+      ],
+      "note": "I just pop every time another operation comes along no matter the rank.",
+      "expected": "conversion_postfix_operator",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "d*e-f",
+      "token": "*",
+      "wrong": [
+        "- e f",
+        "*"
+      ],
+      "note": "Should the multiplication wait for subtraction to finish?",
+      "expected": "conversion_prefix_operator",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "fallback",
+        "reason": "invalid_id",
+        "raw_response": "B",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "d*e-f",
+      "token": "*",
+      "wrong": [
+        "- e f",
+        "*"
+      ],
+      "note": "Once its out im lost, which side of the letters do i write on",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a*b*c",
+      "token": "*",
+      "wrong": [
+        "a b",
+        "* *"
+      ],
+      "note": "Two multiplications are level so i saved both for later",
+      "expected": "conversion_postfix_tie",
+      "preset": "conversion_postfix_tie",
+      "qwen": {
+        "hint_id": "conversion_postfix_tie",
+        "source": "model",
+        "reason": null,
+        "raw_response": "B",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a*b*c",
+      "token": "*",
+      "wrong": [
+        "a b",
+        "* *"
+      ],
+      "note": "I already removed the star but my answer starts with it.",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_tie",
+      "qwen": {
+        "hint_id": "conversion_emit_right",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "u*v*w",
+      "token": "*",
+      "wrong": [
+        "* v w",
+        "*"
+      ],
+      "note": "I know the equal rank rule. Do popped symbols go last like in postfix?",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_tie",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "u*v*w",
+      "token": "*",
+      "wrong": [
+        "* v w",
+        "*"
+      ],
+      "note": "Same strength so I treated this just like scanning forwards.",
+      "expected": "conversion_prefix_tie",
+      "preset": "conversion_prefix_tie",
+      "qwen": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "z-(x*y)",
+      "token": "*",
+      "wrong": [
+        "z x -",
+        "( *"
+      ],
+      "note": "Can i skip the curved thing to reach the minus underneath",
+      "expected": "conversion_boundary",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "z-(x*y)",
+      "token": "*",
+      "wrong": [
+        "z x -",
+        "( *"
+      ],
+      "note": "Brackets make sense. I need help deciding which end to add symbols to.",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_boundary",
+        "source": "model",
+        "reason": null,
+        "raw_response": "C",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "(m-n)*k",
+      "token": "-",
+      "wrong": [
+        "* n k",
+        ") -"
+      ],
+      "note": "After taking a sign off I always stick it behind the stuff I've written.",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "(m-n)*k",
+      "token": "-",
+      "wrong": [
+        "* n k",
+        ") -"
+      ],
+      "note": "Does a closing paren block the star even though we're going backwards?",
+      "expected": "conversion_boundary",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_boundary",
+        "source": "model",
+        "reason": null,
+        "raw_response": "C",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    }
+  ]
+}

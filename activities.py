@@ -11,7 +11,7 @@ MAX_EXPRESSION_LENGTH = 160
 MAX_TOKENS = 23
 MAX_OPERAND_LENGTH = 5
 MAX_CONVERSION_TOKEN_LENGTH = 12
-POSTFIX_EXAMPLES = ("7 2 -", "3 8 -", "2 3 4 * +")
+POSTFIX_EXAMPLES = ("7 2 -", "2 7 -", "2 3 4 * +")
 
 
 @dataclass(frozen=True)
@@ -61,7 +61,7 @@ ACTIVITIES = {
         "Prefix",
         ("In prefix, the operator comes before its operands, like − 7 2.",
          "Read right to left. The first value popped is the left operand."),
-        ("- 7 2", "- 3 8", "+ 2 * 3 4"),
+        ("- 7 2", "- 2 7", "+ 2 * 3 4"),
         "Separate integers and +, −, or * with spaces. Type - for subtraction.",
         reverse=True,
     ),

@@ -1,0 +1,169 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "cases": 8,
+  "live": 8,
+  "qwen_correct": 8,
+  "preset_correct": 4,
+  "rows": [
+    {
+      "mode": "infix-to-postfix",
+      "expression": "p*q-r",
+      "token": "-",
+      "wrong": [
+        "p q",
+        "* -"
+      ],
+      "note": "I kept multiplication waiting and just pushed subtraction above it.",
+      "expected": "conversion_postfix_operator",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "p*q-r",
+      "token": "-",
+      "wrong": [
+        "p q",
+        "* -"
+      ],
+      "note": "I knew the star was ready to leave the stack; I didn't know whether to put it before the letters.",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_right",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "x+y-z",
+      "token": "+",
+      "wrong": [
+        "- y z",
+        "+"
+      ],
+      "note": "I thought matching priority meant I should release the one that was already waiting.",
+      "expected": "conversion_prefix_tie",
+      "preset": "conversion_prefix_tie",
+      "qwen": {
+        "hint_id": "conversion_prefix_tie",
+        "source": "model",
+        "reason": null,
+        "raw_response": "B",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "x+y-z",
+      "token": "+",
+      "wrong": [
+        "- y z",
+        "+"
+      ],
+      "note": "No issue choosing what to pop. I keep tacking an emitted sign onto the far right.",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_tie",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "p+(q*r)",
+      "token": "*",
+      "wrong": [
+        "p q +",
+        "( *"
+      ],
+      "note": "The plus is below that round mark. I thought I could pull it through anyway.",
+      "expected": "conversion_boundary",
+      "preset": "conversion_boundary",
+      "qwen": {
+        "hint_id": "conversion_boundary",
+        "source": "model",
+        "reason": null,
+        "raw_response": "C",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "p+(q*r)",
+      "token": "*",
+      "wrong": [
+        "p q +",
+        "( *"
+      ],
+      "note": "I understand how groups work. Where does a sign go once it actually leaves the pile?",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_boundary",
+      "qwen": {
+        "hint_id": "conversion_emit_right",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "p*q+r",
+      "token": "*",
+      "wrong": [
+        "+ q r",
+        "*"
+      ],
+      "note": "I think a pending plus beats a new times sign. Should the plus move before I push it?",
+      "expected": "conversion_prefix_operator",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "p*q+r",
+      "token": "*",
+      "wrong": [
+        "+ q r",
+        "*"
+      ],
+      "note": "The step of choosing the operator is clear; I appended it instead of putting it at the front.",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    }
+  ]
+}

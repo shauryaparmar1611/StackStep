@@ -1,0 +1,249 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "cases": 12,
+  "live": 12,
+  "qwen_correct": 10,
+  "preset_correct": 4,
+  "rows": [
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a*b+c",
+      "token": "+",
+      "wrong": [
+        "a b",
+        "* +"
+      ],
+      "note": "I thought the arriving operator should go right on top of multiplication.",
+      "expected": "conversion_postfix_operator",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a*b+c",
+      "token": "+",
+      "wrong": [
+        "a b",
+        "* +"
+      ],
+      "note": "I know multiplication needs to come off. I put it before the output already there.",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_right",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "a+b*c",
+      "token": "+",
+      "wrong": [
+        "b c",
+        "* +"
+      ],
+      "note": "I figured the newest plus would sit on the pending multiplication without a comparison.",
+      "expected": "conversion_prefix_operator",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_prefix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "a+b*c",
+      "token": "+",
+      "wrong": [
+        "b c",
+        "* +"
+      ],
+      "note": "I removed the correct operator but wrote it at the tail of the output.",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a-b+c",
+      "token": "+",
+      "wrong": [
+        "a b",
+        "- +"
+      ],
+      "note": "These operators bind equally. Doesn't that mean I can keep both pending?",
+      "expected": "conversion_postfix_tie",
+      "preset": "conversion_postfix_tie",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a-b+c",
+      "token": "+",
+      "wrong": [
+        "a b",
+        "- +"
+      ],
+      "note": "The minus can come off. I am confused about whether to attach it before or after the current output.",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_tie",
+      "qwen": {
+        "hint_id": "conversion_postfix_operator",
+        "source": "model",
+        "reason": null,
+        "raw_response": "A",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": false
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "a-b+c",
+      "token": "-",
+      "wrong": [
+        "+ b c",
+        "-"
+      ],
+      "note": "I thought a tie meant the one already waiting should go out in the right-to-left scan.",
+      "expected": "conversion_prefix_tie",
+      "preset": "conversion_prefix_tie",
+      "qwen": {
+        "hint_id": "conversion_prefix_tie",
+        "source": "model",
+        "reason": null,
+        "raw_response": "B",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "a-b+c",
+      "token": "-",
+      "wrong": [
+        "+ b c",
+        "-"
+      ],
+      "note": "When a pending operator comes off, I can't remember which end of the output gets it.",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_tie",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a*(b+c)",
+      "token": "+",
+      "wrong": [
+        "a b *",
+        "( +"
+      ],
+      "note": "I reached across the opening bracket for the star. Is that allowed?",
+      "expected": "conversion_boundary",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_boundary",
+        "source": "model",
+        "reason": null,
+        "raw_response": "C",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-postfix",
+      "expression": "a*(b+c)",
+      "token": "+",
+      "wrong": [
+        "a b *",
+        "( +"
+      ],
+      "note": "I get the grouping rule. When an operator does come off, do I add it at the front of the output?",
+      "expected": "conversion_emit_right",
+      "preset": "conversion_postfix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_right",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "(a+b)*c",
+      "token": "+",
+      "wrong": [
+        "* b c",
+        ") +"
+      ],
+      "note": "Does the round bracket stop me from taking out a waiting operator outside the group?",
+      "expected": "conversion_boundary",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_boundary",
+        "source": "model",
+        "reason": null,
+        "raw_response": "C",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    },
+    {
+      "mode": "infix-to-prefix",
+      "expression": "(a+b)*c",
+      "token": "+",
+      "wrong": [
+        "* b c",
+        ") +"
+      ],
+      "note": "I know how to handle the group. My doubt is where a removed operator joins the output.",
+      "expected": "conversion_emit_left",
+      "preset": "conversion_prefix_operator",
+      "qwen": {
+        "hint_id": "conversion_emit_left",
+        "source": "model",
+        "reason": null,
+        "raw_response": "D",
+        "model": "qwen2.5-1.5b-instruct-q4_k_m"
+      },
+      "match": true
+    }
+  ]
+}

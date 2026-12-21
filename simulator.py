@@ -30,5 +30,5 @@ def trace(expression, *, prefix=False):
 
 
 if __name__ == "__main__":
-    for example in ("7 2 -", "3 8 -", "2 3 4 * +"):
+    for example in ("7 2 -", "2 7 -", "2 3 4 * +"):
         print(example, "=>", trace(example))

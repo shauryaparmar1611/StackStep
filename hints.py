@@ -46,6 +46,8 @@ HINTS = {
     "conversion_compare": "Before pushing the highlighted operator, check the top of the operator stack. Is there a pending operator in the same group to compare it with?",
     "conversion_parentheses": "Parentheses mark groups during conversion. Use them to decide which operators move and omit them from the output.",
     "conversion_finish_prompt": "When the scan ends, what is still on top of the operator stack? Think about where emitted operators join the output in this notation.",
+    "conversion_emit_right": "When an operator is ready to leave the stack, it joins the right end of the postfix output. Which end are you adding it to?",
+    "conversion_emit_left": "When an operator is ready to leave the stack, it joins the left end of the prefix output. Which end are you adding it to?",
 }
 
 OPERATOR_HINTS = {"-": "subtract", "+": "add", "*": "multiply"}
@@ -142,6 +144,12 @@ class ConversionHintContext:
     allowed_ids: tuple[str, ...]
     fallback_id: str
     prediction_status: str
+    reasoning_options: tuple[tuple[str, str], ...] = ()
+    reasoning: str = ""
+
+    @property
+    def reasoning_hints(self):
+        return dict(self.reasoning_options) if self.reasoning and self.help_choice == "decide" else {}
 
     def model_state(self):
         return {
@@ -194,6 +202,7 @@ def conversion_hint_context(token, current, guess, expected, help_choice, *, pre
     observation = "unknown"
     relation = "none"
     focused = None
+    reasoning_options = []
     if token is None:
         kind = "end of scan"
         stack_hint = "conversion_finish_prompt"
@@ -201,8 +210,8 @@ def conversion_hint_context(token, current, guess, expected, help_choice, *, pre
             observation = "operators_left_at_end"
     elif token in PRECEDENCE:
         kind = "binary operator"
-        stack_hint = ("conversion_boundary" if any(x in ("(", ")") for x in current.operators)
-                      else "conversion_compare")
+        grouped = any(x in ("(", ")") for x in current.operators)
+        stack_hint = "conversion_boundary" if grouped else "conversion_compare"
         if current.operators:
             top = current.operators[-1]
             if top in PRECEDENCE:
@@ -217,6 +226,26 @@ def conversion_hint_context(token, current, guess, expected, help_choice, *, pre
                 observation, focused = "equal_precedence_mishandled", tie
         elif guess and guess.operators != expected.operators:
             observation = "operator_stack_mismatch"
+        if current.operators:
+            emit = "conversion_emit_left" if prefix else "conversion_emit_right"
+            # Compare only within the current group. A marker on top blocks
+            # precedence comparisons, and an equal pair uses the tie rule.
+            if relation == "equal":
+                reasoning_options.append(("B", tie))
+            elif relation != "parenthesis":
+                reasoning_options.append(("A", general))
+            if grouped:
+                reasoning_options.append(("C", "conversion_boundary"))
+            reasoning_options.append(("D", emit))
+            if relation == "parenthesis" and guess and guess.operators != expected.operators:
+                observation, focused = "group_boundary_mismatch", "conversion_boundary"
+            if guess and guess.operators == expected.operators and guess.output != expected.output:
+                added = len(expected.output) - len(current.output)
+                if added > 0 and current.output:
+                    opposite = (current.output + expected.output[:added] if prefix
+                                else expected.output[-added:] + current.output)
+                    if guess.output == opposite:
+                        observation, focused = "operator_added_at_wrong_end", emit
     elif token in ("(", ")"):
         kind = "group boundary"
         stack_hint = "conversion_parentheses"
@@ -247,7 +276,7 @@ def conversion_hint_context(token, current, guess, expected, help_choice, *, pre
     return ConversionHintContext(prefix, kind, len(current.operators), len(current.output),
                                  relation, observation, help_choice,
                                  tuple(dict.fromkeys(choices)), fallback,
-                                 prediction_status(guess, expected))
+                                 prediction_status(guess, expected), tuple(reasoning_options))
 
 
 def fixed_hint(context):
@@ -286,10 +315,12 @@ Reply with only A, B, or C."""
 
 
 def request_hint(context, model, port, timeout):
-    if isinstance(context, HintContext) and context.reasoning_hints:
+    if context.reasoning_hints:
+        messages = (reasoning_prompt(context.reasoning) if isinstance(context, HintContext)
+                    else conversion_reasoning_prompt(context))
         return post_chat({
             "model": model,
-            "messages": reasoning_prompt(context.reasoning),
+            "messages": messages,
             "temperature": 0,
             "max_tokens": 8,
         }, port, timeout)
@@ -356,6 +387,36 @@ def request_hint(context, model, port, timeout):
     return post_chat(payload, port, timeout)
 
 
+def conversion_reasoning_prompt(context):
+    topics = {
+        "A": "A: STACK decision. Which operator has priority? Should I push or pop?",
+        "B": "B: STACK decision. Two operators tie in priority. Which stays on the stack?",
+        "C": "C: STACK decision. Can I cross a bracket to reach an operator below it?",
+        "D": "D: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.",
+    }
+    examples = {
+        "A": "I put the new sign above the old one because I thought it ranked higher. => A\n"
+             "I just stack plus directly on top of times. => A",
+        "B": "If both are equal I think the older one always leaves first. => B\n"
+             "Does scanning backwards change what happens on a tie? => B",
+        "C": "I took a sign from under the curved mark outside the group. => C",
+        "D": "Popping is fine but I wrote the sign on the wrong side of my letters. => D\n"
+             "After popping, do I write the operator before or after the operands? => D",
+    }
+    labels = context.reasoning_hints
+    instructions = (
+        "Classify the student's difficulty in expression conversion. Focus on their doubt, "
+        "ignore anything they already understand.\n"
+        + "\n".join(topics[key] for key in labels)
+        + "\nExamples:\n" + "\n".join(examples[key] for key in labels)
+        + "\nReply with one letter only: " + " or ".join(labels)
+    )
+    return [
+        {"role": "system", "content": instructions},
+        {"role": "user", "content": "Student note: " + json.dumps(context.reasoning)},
+    ]
+
+
 def post_chat(payload, port, timeout):
     connection = HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
@@ -393,7 +454,7 @@ def select_hint(context, model=None, port=8080, timeout=6):
     raw = None
     try:
         raw = request_hint(context, model, port, timeout)
-        if isinstance(context, HintContext) and context.reasoning_hints:
+        if context.reasoning_hints:
             label = raw.strip().upper().rstrip(".)")
             hint_id = context.reasoning_hints.get(label)
         else:
@@ -401,7 +462,8 @@ def select_hint(context, model=None, port=8080, timeout=6):
             if not isinstance(response, dict) or response.keys() != {"id"}:
                 raise ValueError("Expected one hint ID")
             hint_id = response["id"]
-        if hint_id in context.allowed_ids:
+        allowed = context.reasoning_hints.values() if context.reasoning_hints else context.allowed_ids
+        if hint_id in allowed:
             return HintSelection(hint_id, "model", raw_response=raw, model=model)
         reason = "invalid_id"
     except TimeoutError:

@@ -8,6 +8,33 @@ from hints import conversion_hint_context, hint_context, select_hint
 
 
 class HintTests(unittest.TestCase):
+    def test_conversion_topics_follow_stack_and_reject_unavailable_labels(self):
+        for stack, labels, fallback in (
+            (("+", "("), "CD", "conversion_boundary"),
+            (("-",), "BD", "conversion_postfix_tie"),
+            (("*",), "AD", "conversion_postfix_operator"),
+            (("(", "-"), "BCD", "conversion_postfix_tie"),
+        ):
+            with self.subTest(stack=stack):
+                current = ConversionState(("secret",), stack)
+                expected = ConversionState(("secret",), ("+",))
+                context = replace(conversion_hint_context("+", current, current, expected, "decide"),
+                                  reasoning="What do I do here?")
+                self.assertEqual(set(context.reasoning_hints), set(labels))
+                with patch("hints.post_chat", return_value=next(iter(set("ABCD") - set(labels)))) as post:
+                    result = select_hint(context, model="test")
+                self.assertEqual((result.source, result.hint_id), ("fallback", fallback))
+                self.assertNotIn("secret", json.dumps(post.call_args.args[0]))
+
+    def test_preset_spots_emitted_operator_at_opposite_end(self):
+        for prefix, hint in ((True, "conversion_emit_left"), (False, "conversion_emit_right")):
+            current = ConversionState(("x", "y"), ("*",))
+            front = ConversionState(("*", "x", "y"), ("+",))
+            back = ConversionState(("x", "y", "*"), ("+",))
+            guess, expected = (back, front) if prefix else (front, back)
+            context = conversion_hint_context("+", current, guess, expected, "decide", prefix=prefix)
+            self.assertEqual(select_hint(context).hint_id, hint)
+
     def setUp(self):
         self.context = hint_context("7 2 -".split(), 2, [7, 2], [-5], [5], "decide")
 

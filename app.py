@@ -7,14 +7,13 @@ from pathlib import Path
 
 from flask import Flask, abort, redirect, render_template, request, session, url_for
 
-from activities import ACTIVITIES, MAX_EXPRESSION_LENGTH, POSTFIX_EXAMPLES
-from conversion import ConversionState
+from activities import ACTIVITIES, MAX_EXPRESSION_LENGTH
+from conversion import PRECEDENCE, ConversionState
 from hints import HELP_CHOICES, MAX_REASONING_LENGTH, conversion_hint_context, hint_context, select_hint
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), MAX_CONTENT_LENGTH=4096,
                   HINT_MODEL=os.getenv("STACKSTEP_MODEL"))
-LESSONS = POSTFIX_EXAMPLES
 MAX_CONVERSION_PREDICTION = 200
 
 
@@ -59,7 +58,7 @@ def home():
 @app.post("/<mode>/<action>")
 def lesson(mode, action=None):
     if mode not in ACTIVITIES or action not in (None, "check", "hint", "next", "reset",
-                                               "custom", "example", "retry"):
+                                               "custom", "example", "retry", "twin"):
         abort(404)
     activity = ACTIVITIES[mode]
     base = "" if mode == "postfix" else f"/{mode}"
@@ -71,11 +70,12 @@ def lesson(mode, action=None):
     hints_key = f"{prefix}hint_count"
     hinted_steps_key = f"{prefix}hinted_steps"
     repeated_misses_key = f"{prefix}repeated_misses"
-    score_keys = (misses_key, hints_key, hinted_steps_key, repeated_misses_key)
+    twin_offer_key, twin_active_key = f"{prefix}twin_offer", f"{prefix}twin_active"
+    score_keys = (misses_key, hints_key, hinted_steps_key, repeated_misses_key, twin_offer_key)
     custom_error = custom_input = ""
 
     if action == "reset":
-        for key in (number_key, step_key, custom_key, revision_key, *score_keys):
+        for key in (number_key, step_key, custom_key, revision_key, twin_active_key, *score_keys):
             session.pop(key, None)
         return redirect(practice_url, 303)
     if action == "custom":
@@ -89,6 +89,7 @@ def lesson(mode, action=None):
                 session.pop(key, None)
             session[step_key] = 0
             session[revision_key] = secrets.token_hex(8)
+            session.pop(twin_active_key, None)
             return redirect(practice_url, 303)
     if action == "example":
         chosen = request.form.get("example", type=int)
@@ -99,6 +100,7 @@ def lesson(mode, action=None):
             session[step_key] = 0
             session.pop(custom_key, None)
             session.pop(revision_key, None)
+            session.pop(twin_active_key, None)
             return redirect(practice_url, 303)
         custom_error = "Choose an example from the list."
 
@@ -118,15 +120,28 @@ def lesson(mode, action=None):
     cursor = f"{prefix}{session.get(revision_key, number)}-{step}"
     error = raw = raw_operators = ""
     reasoning = ""
-    reasoning_available = not activity.conversion and token == "-"
+    reasoning_available = (
+        token in PRECEDENCE and bool(current.operators) if activity.conversion else token == "-"
+    )
     hint = None
     help_choice = request.form.get("help_choice", "decide")
     if help_choice not in HELP_CHOICES:
         help_choice = "decide"
 
-    if action in ("check", "hint", "next", "retry"):
+    if action in ("check", "hint", "next", "retry", "twin"):
         if request.form.get("cursor") != cursor:
             error = "The lesson changed. Check the current step and try again."
+        elif action == "twin":
+            twin = session.get(twin_offer_key)
+            if twin and not activity.conversion:
+                for key in score_keys:
+                    session.pop(key, None)
+                session[custom_key] = twin
+                session[step_key] = 0
+                session[revision_key] = secrets.token_hex(8)
+                session[twin_active_key] = True
+                return redirect(practice_url, 303)
+            error = "There is no follow-up problem for this step."
         elif action in ("next", "retry"):
             if complete and action == "next" and not last and not custom:
                 for key in score_keys:
@@ -159,8 +174,11 @@ def lesson(mode, action=None):
                 else:
                     context = hint_context(tokens, token_index, current, guess, history[step],
                                            help_choice, prefix=activity.reverse, custom=bool(custom))
-                    context = replace(context, reasoning=reasoning)
+                context = replace(context, reasoning=reasoning)
                 hint = select_hint(context, model=app.config["HINT_MODEL"])
+                if hint.source == "model" and hint.hint_id == "pop_top" and guess != history[step]:
+                    twins = ("- 9 4", "- 4 9") if activity.reverse else ("9 4 -", "4 9 -")
+                    session[twin_offer_key] = twins[1] if " ".join(tokens) == twins[0] else twins[0]
                 session[hints_key] = session.get(hints_key, 0) + 1
                 hinted_steps = session.get(hinted_steps_key, [])
                 if step not in hinted_steps:
@@ -186,12 +204,14 @@ def lesson(mode, action=None):
     repeated_misses = set(session.get(repeated_misses_key, []))
     completed_steps = set(range(step))
     full_credit = len(completed_steps - retried - hinted)
-    half_credit = len(completed_steps & (hinted | (retried - repeated_misses)))
+    guided_credit = len(completed_steps & (hinted - repeated_misses))
+    half_credit = len(completed_steps & ((hinted & repeated_misses) | (retried - repeated_misses - hinted)))
     hint_count = session.get(hints_key, 0)
     penalty = (hint_count // 3) * 0.5
-    score = max(0, full_credit + half_credit * 0.5 - penalty)
+    score = max(0, full_credit + guided_credit * 0.75 + half_credit * 0.5 - penalty)
     return render_template("lesson.html", tokens=tokens, current=current, step=step,
-                           full_credit=full_credit, half_credit=half_credit, score=score,
+                           full_credit=full_credit, guided_credit=guided_credit,
+                           half_credit=half_credit, score=score,
                            assisted_steps=retried | hinted, hint_count=hint_count,
                            token_index=token_index, token=token, total_steps=len(history),
                            number=number, total=len(activity.examples),
@@ -203,7 +223,10 @@ def lesson(mode, action=None):
                            raw_operators=raw_operators, max_prediction=MAX_CONVERSION_PREDICTION,
                            help_choice=help_choice, help_choices=HELP_CHOICES,
                            reasoning=reasoning, reasoning_available=reasoning_available,
-                           max_reasoning_length=MAX_REASONING_LENGTH)
+                           max_reasoning_length=MAX_REASONING_LENGTH,
+                           twin_offer=session.get(twin_offer_key),
+                           twin_active=session.get(twin_active_key, False),
+                           twin_unaided=(step - 1) not in (retried | hinted))
 
 
 @app.after_request

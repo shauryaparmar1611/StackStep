@@ -32,12 +32,14 @@ StackStep opens to a home page with links to all four practice modes. Choose a m
 
 The sun or moon button beside Restart lesson switches between dark and light themes. The browser saves this choice locally. Reduced motion settings disable the moving background and spring effects.
 
-On a subtraction step in Postfix or Prefix, **Why did you choose that?** is optional. With **Help me decide**, Get a hint sends up to 240 characters of explanation to the local model. Flask keeps the note out of the session. Grading and the preset fallback still work independently.
+**Why did you choose that?** is optional on subtraction and on conversion operator steps with a pending operator or parenthesis. With **Help me decide**, Get a hint sends up to 240 characters of explanation to the local model. For conversion, the model can identify confusion about precedence, ties, group boundaries, or the end of the output. Python checks whether the selected hint applies to that step. Flask keeps the note out of the session.
 
-Earn one point for a step solved on the first check without a hint. A correct second check or a correct answer after using a hint earns half a point. Later correct retries without a hint still advance the exercise. Every three hints deduct half a point, with a minimum score of zero. Amber marks show steps with retries or hints. Each mode keeps its score and hint count until you start a new exercise.
+When a live subtraction hint identifies a pop-order mistake, **Try a pop-order follow-up** appears immediately. You can finish the current exercise before choosing it. The fresh exercise reports whether you solved its subtraction step on your first try without a hint.
+
+Earn one point on the first try without a hint, or 0.75 points if you use a hint and solve the step by the second try. Earn 0.5 points on the second try without a hint, or on a later try with a hint. Every three hints deduct half a point, with a minimum score of zero. Three early guided steps with one hint each score 1.75/3. Three unaided second tries score 1.5/3. Amber marks show steps with retries or hints.
 
 1. For 7 2 -, enter 7, then [7, 2]. Try [-5]. The minus sign and [7, 2] must stay put. Ask for a hint, then enter [5].
-2. Choose Next exercise. Enter 3, then [3, 8], then [-5]. The negative result is correct because 8 is the right operand.
+2. Choose Next exercise. For `2 7 -`, enter 2, then [2, 7], then [-5]. The same two values have swapped places. Now 7 pops first and goes to the right of the minus sign.
 3. For 2 3 4 * +, enter [2], [2, 3], [2, 3, 4], [2, 12], [14]. Choose Practice again to reset.
 
 Use the tabs at the top to switch activities. **Choose an example or enter your own** in each tab opens the expression picker.
@@ -88,6 +90,8 @@ Remove-Item Env:STACKSTEP_MODEL -ErrorAction SilentlyContinue
 
 On a Windows laptop with an Intel Core i5-1235U, llama.cpp b13549 ran Qwen2.5-1.5B-Instruct Q4_K_M on four CPU threads. The median Flask hint response was **505 ms** for a standard hint and **363 ms** for a hint with a learner explanation. Each median uses 12 live responses after one warm-up for that path. These timings include the local request to the model, validation, and Flask rendering. They exclude model startup and browser rendering. [Raw latency samples](hint-latency.json)
 
+On a newly launched model process, Windows reported **1.63 GiB** resident at readiness and **1.68 GiB** peak resident memory during the hint checks. Readiness took **1.8 s**, and the first live Flask hint request after readiness took **2.55 s**. This run used a 1.12 GB GGUF already on disk, about 16 GiB of system RAM, and zero GPU layers. The 24.6-second clean Windows quickstart was a separate preset-only path for users without model files. It timed installing Flask and opening the app. [Cold-start and memory measurements](local-model-profile.json)
+
 With the model running, repeat the measurement with:
 
 ```powershell
@@ -132,7 +136,7 @@ The first prompt gave Qwen the checker observation, the approved hints, and the 
 .\.venv\Scripts\python.exe evaluate_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --output .stackstep-model/reasoning-rerun.json
 ```
 
-The revised prompt classifies the note as a question about popping, operand placement, or arithmetic. Python maps the label to a valid hint for the current mode and uses the preset fallback if the model output cannot be parsed. The revised prompt matched 12/14 of the original development cases. The [18 fresh cases](reasoning_fresh_cases.py) used new expressions and were labeled before the revision was tested. The original keyword rules and preset were used unchanged.
+The revised prompt classifies the note as a question about popping, operand placement, or arithmetic. Python maps the label to a valid hint for the current mode and uses the preset fallback if the model output cannot be parsed. The revised prompt matched 12/14 of the original development cases. Codex wrote and labeled the [18 fresh synthetic cases](reasoning_fresh_cases.py) before testing the revised prompt on them. They cover new expressions with six cases per hint category. The original keyword rules and preset were used unchanged.
 
 | Method | Fresh cases |
 | --- | ---: |
@@ -142,11 +146,37 @@ The revised prompt classifies the note as a question about popping, operand plac
 
 The [fresh per-case results](reasoning-fresh-evaluation.json) include choices, misses and fallback status. Qwen selected all three hint categories and returned all 18 responses without fallback. Its one miss treated “the result needed a dash” as operand placement. This is an evaluation of hint relevance on synthetic notes.
 
+Two selected examples illustrate the distinction in a live walkthrough. Both used the same wrong prediction, `[-5]`, at the subtraction step of `7 2 -`.
+
+| Learner note | Qwen selected | Keyword rules selected |
+| --- | --- | --- |
+| I got the subtraction part but i can never tell which comes off first. | Pop order | Operand placement |
+| My arithmetic is fine. I treated the top tile as the amount I start with. | Operand placement | Arithmetic |
+
+Both requests returned live AI hints in the same exercise. The [demo script](submission/demo-script.md) shows how to reproduce the comparison. These are illustrative examples rather than additional cases in the scored benchmark.
+
 ```powershell
 .\.venv\Scripts\python.exe evaluate_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --suite fresh --output reasoning-fresh-evaluation.json
 ```
 
 The correctness suite checks 500 seeded expressions against Python's parser and arithmetic. Each goes through both infix conversions and their corresponding solvers, with zero mismatches. Separate tests cover empty and malformed custom input, extra whitespace, and signed multi-digit operands.
+
+### Conversion reasoning
+
+After the [development run](conversion-reasoning-evaluation.json), the original prompt missed two output placement questions and one group boundary on [eight additional notes](conversion-reasoning-fresh.json). Python now narrows the model's choices using the operator stack. Short examples distinguish deciding **whether to pop** from deciding **where to write** a popped operator. The preset can also detect a disturbed group boundary or operators emitted at the wrong end with an otherwise correct stack.
+
+| Synthetic notes | Original Qwen | Revised Qwen | Original preset | Revised preset |
+| --- | --- | --- | --- | --- |
+| [Development rerun](conversion-dev-retest.json) | 10/12 | 12/12 | 4/12 | 6/12 |
+| [Eight reused for tuning](conversion-retest.json) | 5/8 | 8/8 | 3/8 | 4/8 |
+| Separate comparison, [before](conversion-check-before.json) and [after](conversion-check-after.json) | 9/16 | 14/16 | 6/16 | 8/16 |
+
+Codex wrote and labeled the 16 comparison notes before either run. Each pair shares a wrong prediction but calls for different hints. A match requires the intended hint ID. Qwen gets credit only for live selections (one fallback before, none after). The original aggregate was visible during development. Only the first 20 notes were used to tune examples. A preset that ignores the note can match at most one per pair. The revised model confused automatic popping with output placement and missed a placement question that mentioned equal rank. These small synthetic tests measure hint selection, not learner progress.
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_conversion_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --fresh --output .stackstep-model/conversion-rerun.json
+.\.venv\Scripts\python.exe evaluate_conversion_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --check --output .stackstep-model/conversion-check.json
+```
 
 ## Milestone 3 evaluation
 

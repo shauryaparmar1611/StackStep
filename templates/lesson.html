@@ -5,13 +5,16 @@
 <main>
 <div class="banner glass relative isolate overflow-hidden rounded-3xl">
 <div class="illustration" aria-hidden="true"><div class="orbit"></div><div class="plates"><i></i><i></i><i></i></div><span>+</span><span>×</span><span>−</span><span>=</span></div>
-<div class="exercise"><span>{{ 'Custom exercise' if custom else 'Exercise %d of %d'|format(number+1,total) }}</span>
+<div class="exercise"><span>{{ 'Pop-order follow-up' if twin_active else 'Custom exercise' if custom else 'Exercise %d of %d'|format(number+1,total) }}</span>
 {% if not custom %}<div class="dots" aria-hidden="true">{% for i in range(total) %}<i class="{{ 'active' if i==number }}"></i>{% endfor %}</div>{% endif %}</div>
 <h1>{{ activity.label }} practice</h1>
 <p class="activity-summary">{% for line in activity.summary %}<span>{{ line }}</span>{% endfor %}</p>
+{% if not activity.conversion and not custom and number == 1 %}
+<p class="activity-summary mt-3">The operands have swapped places since the first exercise. Predict what that changes.</p>
+{% endif %}
 </div>
 <div class="toolbar">
-<div class="grade" title="One point on the first try without a hint. Half a point on the second try or after a hint. Every three hints cost half a point.">
+<div class="grade" title="1 point first try unaided, 0.75 with a hint by the second try, 0.5 second try unaided or later with a hint. Every three hints cost 0.5 points.">
 <i data-lucide="trophy"></i>Score <strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong>
 <small>{{ hint_count }} {{ 'hint' if hint_count == 1 else 'hints' }} used</small>
 </div>
@@ -62,7 +65,8 @@
 {% if complete %}
 <b class="success">✓ &nbsp; CORRECT</b>
 <h2 class="big">{{ 'Lesson complete!' if last else 'Exercise complete!' }}</h2>
-<div class="result"><strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong><span>{{ full_credit }} full-credit · {{ half_credit }} half-credit</span></div>
+<div class="result"><strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong><span>{{ full_credit }} full-credit · {{ guided_credit }} guided · {{ half_credit }} half-credit</span></div>
+{% if twin_active %}<p>{{ 'You solved the follow-up subtraction on the first try without a hint.' if twin_unaided else 'You completed the follow-up subtraction with a retry or a hint.' }}</p>{% endif %}
 {% if activity.conversion %}
 <p>Converted expression <strong class="converted-expression">{{ current.output|join(' ') }}</strong></p>
 {% else %}
@@ -106,8 +110,15 @@
 </div></form>
 {% endif %}
 {% if error %}<aside role="alert">{{ error }}</aside>{% elif hint %}<aside class="hint" role="status">{{ hint.text }}<small>{{ 'Selected by local AI' if hint.source == 'model' else 'Preset hint (fallback)' }}</small></aside>{% elif step and not complete %}<div class="ok">✓ Correct. Step {{ step }} complete.</div>{% endif %}
+{% if twin_offer %}
+<form class="mt-4" method="post" action="{{ base }}/twin">
+  <input type="hidden" name="cursor" value="{{ cursor }}">
+  <button class="help">Try a pop-order follow-up <code class="token">{{ twin_offer }}</code></button>
+  {% if not complete %}<small>This starts a new exercise.</small>{% endif %}
+</form>
+{% endif %}
 </section></div>
-<details class="scoring"><summary>How is my score calculated?</summary><p>Earn 1 point for a first-try answer without a hint. Earn 0.5 points for a correct answer on the second try or after a hint. A later correct answer without a hint still advances the exercise. Every three hints cost 0.5 points, and the score stays at or above zero. Amber marks show steps where you used a hint or needed a retry.</p></details>
+<details class="scoring"><summary>How is my score calculated?</summary><p>Earn 1 point on the first try without a hint, or 0.75 points if you use a hint and solve the step by the second try. Earn 0.5 points on the second try without a hint, or on a later try with a hint. You can always finish a step. Every three hints deduct 0.5 points, with a minimum score of zero. Amber marks show steps with hints or retries.</p></details>
 {% if not activity.conversion %}
 <details><summary>How does {{ activity.label|lower }} work?</summary><p>Start empty. Push each number onto the right. For an operator, pop the {{ 'left' if activity.reverse else 'right' }} operand first, then the {{ 'right' if activity.reverse else 'left' }}. Apply the operator and push the result. A finished expression leaves one number.</p></details>
 {% endif %}

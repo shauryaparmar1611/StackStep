@@ -1,0 +1,16 @@
+{
+    "model":  "qwen2.5-1.5b-instruct-q4_k_m",
+    "model_size_bytes":  1117320736,
+    "runner":  "llama.cpp b13549 (Windows x64 CPU build)",
+    "cpu":  "12th Gen Intel(R) Core(TM) i5-1235U",
+    "machine_ram_bytes":  16832090112,
+    "gpu_layers":  0,
+    "cpu_threads":  4,
+    "context_tokens":  2048,
+    "startup_probe_interval_ms":  200,
+    "process_launch_to_ready_ms":  1818,
+    "first_flask_hint_ms":  2550,
+    "ready_working_set_bytes":  1754882048,
+    "post_first_hint_working_set_bytes":  1794088960,
+    "peak_working_set_bytes":  1804460032
+}
