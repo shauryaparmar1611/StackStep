@@ -4,9 +4,13 @@ A local tutor for students learning stacks and expression notation. Solve postfi
 
 ## Windows quick start
 
-If you have a ZIP, extract it first. Open the StackStep folder and double-click Start.cmd. The launcher creates a private Python environment, installs Flask on first use (internet required), runs the tests and starts the local server. Open http://127.0.0.1:5000 and keep the terminal open. Stop with Ctrl+C.
+You need Python 3.12 or newer with the Windows `py` launcher. The first launch needs internet access to install Flask. Practice and preset hints work without downloading a model.
 
-If port 5000 is busy, set `$env:STACKSTEP_PORT = '5050'` in PowerShell before running `Start.cmd` or `app.py`, then open the address shown in the terminal.
+1. Extract the ZIP or open the StackStep project folder.
+2. Double-click `Start.cmd`. It creates a virtual environment, installs Flask, runs the tests, and starts StackStep.
+3. Open [StackStep on localhost](http://127.0.0.1:5000) and select **Postfix**. For `7 2 -`, submit `7`, then `7 2`, then try `-5`. Select **Get a hint** to see **Preset hint (fallback)**, then submit `5` to finish.
+
+Keep the launcher window open while practicing. Press Ctrl+C to stop it. If port 5000 is busy, set `$env:STACKSTEP_PORT = '5050'` in PowerShell, run `.\Start.cmd`, and use the displayed address.
 
 Alternatively, open PowerShell inside the project folder and run these commands with Python 3.12 or newer.
 
@@ -19,6 +23,8 @@ py -m venv .venv
 ```
 
 Expect three traces, then the test results. For simulator tests alone run `py -m unittest test_simulator`. A virtual environment keeps dependencies separate from your other projects.
+
+A clean-copy run from the review branch reached the home page in **24.6 seconds** on Windows with Python 3.14.2 already installed. That included creating the virtual environment, fetching Flask dependencies with the pip cache disabled, and passing all 35 tests. Edge received a preset hint and completed the exercise in **25.9 seconds** from launch using scripted inputs. The clean folder had no model files.
 
 ## Walkthrough
 
@@ -76,6 +82,16 @@ In any tab, **Selected by local AI** identifies a valid model choice. Stop the m
 
 ```powershell
 Remove-Item Env:STACKSTEP_MODEL -ErrorAction SilentlyContinue
+```
+
+### Local hint response time
+
+On a Windows laptop with an Intel Core i5-1235U, llama.cpp b13549 ran Qwen2.5-1.5B-Instruct Q4_K_M on four CPU threads. The median Flask hint response was **505 ms** for a standard hint and **363 ms** for a hint with a learner explanation. Each median uses 12 live responses after one warm-up for that path. These timings include the local request to the model, validation, and Flask rendering. They exclude model startup and browser rendering. [Raw latency samples](hint-latency.json)
+
+With the model running, repeat the measurement with:
+
+```powershell
+.\.venv\Scripts\python.exe measure_hint_latency.py --model qwen2.5-1.5b-instruct-q4_k_m --output .stackstep-model/hint-latency-rerun.json
 ```
 
 Run the approved comparison against the same live model with:

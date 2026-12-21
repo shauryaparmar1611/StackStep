@@ -22,7 +22,7 @@ A Python simulator computes each expected state. Flask checks predictions and ad
 
 The local model and preset fallback both selected relevant hints in **17 of 17 scripted cases**, with zero tracked answers revealed. In a separate test of written explanations, the first Qwen prompt got stuck on operand placement. I changed the prompt to classify the learner's difficulty first and let Flask map the label to a hint. On **18 fresh synthetic notes** labeled in advance, the revised Qwen matched the intended hint focus **17/18** times, compared with **7/18** for the unchanged keyword rules and **6/18** for the preset. The case-level results include the remaining mistake. Independent learner outcomes remain unmeasured.
 
-On a clean Windows copy, the launcher passed **28 tests**. In Edge, we completed an exercise, obtained a live local AI hint, stopped the model, and finished using the preset fallback. The expanded suite passed **32 tests**, including **500 generated expressions with zero mismatches** through both conversion-and-solve paths.
+The test suite passed **35 tests**, including **500 generated expressions with zero mismatches** through both conversion-and-solve paths. StackStep also launched from a clean Windows copy with no model installed. It reached the home page in about 25 seconds with Python already installed, and Edge completed an exercise using a preset hint. A separate run verified that the app falls back when the local model stops. On the development laptop, warm Qwen hint responses took a median of **505 ms** for standard hints and **363 ms** for hints with a learner explanation, measured through Flask.
 
 ## Links
 

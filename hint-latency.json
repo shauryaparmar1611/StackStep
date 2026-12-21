@@ -1,0 +1,43 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "warmups_per_path": 1,
+  "exercise": "7 2 -",
+  "standard_inputs": "same wrong prediction without a note",
+  "reasoning_inputs": "same wrong prediction with different synthetic notes",
+  "measurements": {
+    "standard": {
+      "median_ms": 505.4,
+      "samples_ms": [
+        570.5,
+        579.8,
+        555.3,
+        483.9,
+        526.9,
+        480.5,
+        514.7,
+        504.9,
+        506.0,
+        473.2,
+        497.9,
+        496.6
+      ]
+    },
+    "with_reasoning": {
+      "median_ms": 363.1,
+      "samples_ms": [
+        330.5,
+        362.8,
+        369.5,
+        358.2,
+        384.9,
+        310.2,
+        390.3,
+        348.7,
+        365.1,
+        363.3,
+        337.9,
+        382.7
+      ]
+    }
+  }
+}
