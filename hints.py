@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from http.client import HTTPConnection, HTTPException
 import json
+import re
+from contextvars import ContextVar
 
 from conversion import PRECEDENCE, conversion_hint_id
 from hint_examples import prompt_examples
@@ -14,6 +16,8 @@ HELP_CHOICES = {
     "keep": "What stays on the stack?",
 }
 MAX_REASONING_LENGTH = 240
+# Only the offline benchmark opts into collecting model request metadata.
+benchmark_trace = ContextVar("benchmark_trace", default=None)
 
 HINTS = {
     "push": "A number goes on the right. Keep every value already on the stack.",
@@ -318,6 +322,15 @@ def request_hint(context, model, port, timeout):
     if context.reasoning_hints:
         messages = (reasoning_prompt(context.reasoning) if isinstance(context, HintContext)
                     else conversion_reasoning_prompt(context))
+        # Keep the focused prompt for clear subject terminology. For less
+        # specific language, explicitly allow the model to abstain.
+        if not re.search(r"\b(stack|pop\w*|tile\w*|minus|subtract\w*|operand\w*|sign|"
+                         r"operator\w*|bracket\w*|output|rank|priority|tie|symbol\w*)\b",
+                         context.reasoning, re.I):
+            messages[0]["content"] += (
+                "\nFirst check relevance. If this is off topic or gives no specific "
+                "difficulty with the exercise, reply U instead."
+            )
         return post_chat({
             "model": model,
             "messages": messages,
@@ -429,6 +442,9 @@ def post_chat(payload, port, timeout):
         if len(body) > 16_384:
             raise ValueError("Model response too large")
         document = json.loads(body)
+        trace = benchmark_trace.get()
+        if trace is not None:
+            trace.update(request=payload, usage=document.get("usage"), timings=document.get("timings"))
         content = document["choices"][0]["message"]["content"]
         if not isinstance(content, str):
             raise ValueError("Expected model content to be text")
@@ -446,8 +462,16 @@ def preset_hint_id(context):
     return fallback
 
 
+def vague_note(note):
+    words = re.sub(r"[^a-z0-9]+", " ", note.lower()).strip()
+    return words in {"", "idk", "i guessed", "i just guessed", "i don t know", "no idea",
+                     "everything is confusing", "help", "what am i supposed to do", "i am lost"}
+
+
 def select_hint(context, model=None, port=8080, timeout=6):
     fallback = context.fallback_id
+    if context.reasoning_hints and vague_note(context.reasoning):
+        return HintSelection(fallback, "fallback", "unclear")
     if not model:
         return HintSelection(fallback, "fallback", "disabled")
 
@@ -456,6 +480,8 @@ def select_hint(context, model=None, port=8080, timeout=6):
         raw = request_hint(context, model, port, timeout)
         if context.reasoning_hints:
             label = raw.strip().upper().rstrip(".)")
+            if label == "U":
+                return HintSelection(fallback, "fallback", "unclear", raw, model)
             hint_id = context.reasoning_hints.get(label)
         else:
             response = json.loads(raw)

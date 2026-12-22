@@ -1,23 +1,43 @@
-# StackStep demo
+# StackStep · Voiceover
 
-Target runtime 2 minutes 40 seconds. Record the app at a readable desktop width with the local model running. Keep the terminal ready to stop the model near the end.
+The silent cut runs 2 minutes 45 seconds. Read the paragraphs only. Pause briefly between sections.
 
-| Time | On screen | Narration |
-| --- | --- | --- |
-| 0:00–0:18 | Start on the home page, then choose Postfix. Show the expression, stack, and prediction input. | “Seven minus two is five. Swap the same numbers and it becomes negative five. StackStep makes learners predict the stack at every token so they can see how that happens.” |
-| 0:18–1:04 | For `7 2 -`, submit `7`, then `7 2`, then `-5`. Keep `-5` in the answer field. Use **Help me decide** and request a hint with each of the two notes below. Show both live AI labels. Retry with `5`. | “Python knows this stack is wrong. The number alone leaves two possible mistakes. The first note says I don’t know which value comes off, so the model gives a hint about the top of the stack. The second note says I took the top value correctly but used it as the starting amount, so I get a hint about where to put it.” |
-| 1:04–1:24 | Choose **Next exercise**. For `2 7 -`, submit `2`, `2 7`, and `-5` without a hint. | “Now the values have swapped. Seven pops first and goes on the right of the minus sign. The same answer, negative five, is correct here.” |
-| 1:24–1:50 | Switch to **Infix to Postfix**. Open the picker and enter `a+b*c`. Show the output and operator stack fields and complete an early step. | “Prefix and both conversions use the same practice flow. For conversions like this one, I predict what stays on the operator stack and what gets emitted to the output.” |
-| 1:50–2:12 | Stop the model server. Ask for a hint on the active conversion step and show **Preset hint (fallback)**. | “Qwen can choose an approved hint. Python still validates the choice and checks each answer. When I stop the model, the lesson keeps working with a labeled preset hint.” |
-| 2:12–2:40 | Show the learner-explanation comparison in the README. Return to the app to close. | “On eighteen synthetic explanations that Codex wrote and labeled in advance, Qwen matched the intended hint in seventeen, compared with seven for keywords and six for the preset. The examples test hint choice. We still need to observe how beginners learn with it.” |
+### 0:00–0:18 · Home and Postfix
 
-### Two notes to use on the same wrong stack
+Seven minus two is five. Swap the numbers, and you get negative five. In postfix notation, the minus sign comes last. I built StackStep to help students see which number goes where, one step at a time.
 
-| Learner note | Live Qwen hint | Keyword baseline |
-| --- | --- | --- |
-| I got the subtraction part but i can never tell which comes off first. | Look at the top of the stack on the right. | Operand placement |
-| My arithmetic is fine. I treated the top tile as the amount I start with. | The first pop goes on the right of the minus sign. | Arithmetic |
+### 0:18–0:42 · Wrong prediction and operand replay
 
-Both notes were verified live on `7 2 -` with the wrong prediction `[-5]`. They illustrate two different mistakes. The 18-case score comes from the separate benchmark in the README.
+I push seven, then two, and enter negative five. StackStep catches the mistake and keeps my stack in place. Watch the first pop in each animation. In postfix, two comes off first and goes on the right. In prefix, seven comes off first and goes on the left. Both give us seven minus two.
 
-Before recording, rehearse the two subtraction exercises and confirm the live AI label appears. At the end, check that both source labels are legible, the audio is clear, and the exported video stays under three minutes.
+### 0:42–1:12 · Two live Qwen hints
+
+Now I keep the wrong answer and change only my explanation. First, I say I used the top tile as my starting amount. Qwen picks a hint about which side of the minus sign that number belongs on.
+
+This time, I say I can never tell which number comes off first. Qwen points me to the top of the stack. Both hints came from the model running on this laptop.
+
+### 1:12–1:22 · Side-by-side comparison
+
+You can see the difference here. One student needs help placing the number. The other needs help choosing which number to take.
+
+### 1:22–1:49 · Follow-up and session report
+
+Can I apply that rule to a new problem? I push four, then eleven. Eleven comes off first, so it goes on the right. Four minus eleven is negative seven.
+
+I got that step right on the first try without a hint. My session report shows where I struggled and offers three more problems for practice.
+
+### 1:49–2:12 · Custom conversion
+
+I can also practise conversions with my own expressions. Here I enter A times B plus C. When I reach the plus sign, I try stacking it on top of multiplication. I explain why, and the local model picks a hint about operator precedence. I still have to decide what to move into the output.
+
+### 2:12–2:25 · Preset fallback
+
+Python checks every answer. Qwen can only select from approved hints. I’ve stopped the model now. When I ask for help, StackStep switches to a preset and I can keep practising.
+
+### 2:25–2:39 · Evaluation
+
+Qwen edged out keywords by one conversion case and tied on subtraction. The biggest difference? We tested two unrelated questions in two contexts each. Qwen flagged three of those four cases. Keyword rules flagged none.
+
+### 2:39–2:45 · Closing
+
+I’m Shaurya, and this is StackStep. Thanks for watching.

@@ -1,0 +1,1328 @@
+{
+  "runner": "llama.cpp b13549",
+  "threads": 4,
+  "context_tokens": 2048,
+  "gpu_layers": 0,
+  "method": "Windows, separate server launches. Peak server working set during the run. First request after readiness, then 20 warm calls per path. Standard first, then note. 42 reused synthetic cases include four Python guard decisions. Demo checks exercise the Flask hint endpoint.",
+  "models": [
+    {
+      "model": "qwen2.5-1.5b-instruct-q4_k_m",
+      "startup_ms": 2154,
+      "ready_bytes": 1757175808,
+      "peak_bytes": 1833336832,
+      "file_bytes": 1117320736,
+      "correct": {
+        "subtraction": 17,
+        "conversion": 14,
+        "unclear": 7
+      },
+      "total": 38,
+      "demo": [
+        {
+          "note": "My arithmetic is fine. I treated the top tile as the amount I start with.",
+          "expected": "order",
+          "match": true
+        },
+        {
+          "note": "I got the subtraction part but i can never tell which comes off first.",
+          "expected": "pop_top",
+          "match": true
+        },
+        {
+          "note": "I thought the arriving operator should go right on top of multiplication.",
+          "expected": "conversion_postfix_operator",
+          "match": true
+        }
+      ],
+      "first_ms": 4912.5,
+      "warm": {
+        "standard": {
+          "p50_ms": 614.6,
+          "p95_ms": 727.3,
+          "live": 20,
+          "samples_ms": [
+            648.2,
+            566.1,
+            726.5,
+            781.6,
+            608.5,
+            640.4,
+            614.6,
+            595.9,
+            727.3,
+            623.9,
+            537.3,
+            577.4,
+            586.9,
+            597.9,
+            618.6,
+            651.2,
+            614.6,
+            624.3,
+            587.0,
+            598.5
+          ]
+        },
+        "note": {
+          "p50_ms": 424.6,
+          "p95_ms": 822.2,
+          "live": 20,
+          "samples_ms": [
+            443.7,
+            449.2,
+            527.6,
+            1026.7,
+            822.2,
+            755.8,
+            532.6,
+            343.5,
+            397.4,
+            408.3,
+            803.6,
+            446.1,
+            315.1,
+            365.2,
+            367.2,
+            313.1,
+            377.6,
+            386.7,
+            321.1,
+            440.9
+          ]
+        }
+      },
+      "predictions": [
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": "U",
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": "U",
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "unclear",
+          "raw": "U",
+          "source": "fallback",
+          "reason": "unclear"
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5-1.5b-instruct-q2_k",
+      "startup_ms": 1445,
+      "ready_bytes": 821776384,
+      "peak_bytes": 904265728,
+      "file_bytes": 752880160,
+      "correct": {
+        "subtraction": 12,
+        "conversion": 8,
+        "unclear": 6
+      },
+      "total": 26,
+      "demo": [
+        {
+          "note": "My arithmetic is fine. I treated the top tile as the amount I start with.",
+          "expected": "order",
+          "match": true
+        },
+        {
+          "note": "I got the subtraction part but i can never tell which comes off first.",
+          "expected": "pop_top",
+          "match": true
+        },
+        {
+          "note": "I thought the arriving operator should go right on top of multiplication.",
+          "expected": "conversion_postfix_operator",
+          "match": false
+        }
+      ],
+      "first_ms": 4236.3,
+      "warm": {
+        "standard": {
+          "p50_ms": 379.4,
+          "p95_ms": 493.8,
+          "live": 20,
+          "samples_ms": [
+            358.5,
+            318.7,
+            320.4,
+            333.0,
+            330.9,
+            339.3,
+            426.5,
+            547.1,
+            493.8,
+            462.8,
+            383.2,
+            341.8,
+            394.2,
+            368.9,
+            395.2,
+            375.6,
+            406.6,
+            347.4,
+            405.5,
+            402.9
+          ]
+        },
+        "note": {
+          "p50_ms": 592.9,
+          "p95_ms": 1024.0,
+          "live": 20,
+          "samples_ms": [
+            534.9,
+            599.4,
+            545.2,
+            1087.3,
+            671.2,
+            643.0,
+            694.8,
+            569.4,
+            620.4,
+            596.6,
+            1024.0,
+            589.1,
+            538.1,
+            623.9,
+            563.0,
+            542.9,
+            571.1,
+            566.1,
+            581.9,
+            633.9
+          ]
+        }
+      },
+      "predictions": [
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "pop_top",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "prefix_order",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_right",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": "U",
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": "U",
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_emit_left",
+          "raw": "D",
+          "source": "model",
+          "reason": null
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "startup_ms": 955,
+      "ready_bytes": 542064640,
+      "peak_bytes": 580579328,
+      "file_bytes": 491400032,
+      "correct": {
+        "subtraction": 6,
+        "conversion": 8,
+        "unclear": 4
+      },
+      "total": 18,
+      "demo": [
+        {
+          "note": "My arithmetic is fine. I treated the top tile as the amount I start with.",
+          "expected": "order",
+          "match": false
+        },
+        {
+          "note": "I got the subtraction part but i can never tell which comes off first.",
+          "expected": "pop_top",
+          "match": false
+        },
+        {
+          "note": "I thought the arriving operator should go right on top of multiplication.",
+          "expected": "conversion_postfix_operator",
+          "match": true
+        }
+      ],
+      "first_ms": 2724.6,
+      "warm": {
+        "standard": {
+          "p50_ms": 353.1,
+          "p95_ms": 420.0,
+          "live": 20,
+          "samples_ms": [
+            341.4,
+            343.2,
+            419.9,
+            337.8,
+            348.3,
+            393.5,
+            376.4,
+            320.8,
+            337.5,
+            383.6,
+            448.8,
+            363.5,
+            414.9,
+            343.3,
+            338.8,
+            420.0,
+            351.9,
+            346.8,
+            354.4,
+            376.1
+          ]
+        },
+        "note": {
+          "p50_ms": 292.6,
+          "p95_ms": 566.4,
+          "live": 20,
+          "samples_ms": [
+            251.4,
+            277.0,
+            322.0,
+            611.6,
+            354.8,
+            386.4,
+            333.3,
+            249.1,
+            247.3,
+            315.7,
+            566.4,
+            355.0,
+            285.9,
+            262.0,
+            249.8,
+            239.9,
+            326.1,
+            299.3,
+            237.2,
+            277.4
+          ]
+        }
+      },
+      "predictions": [
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_operator",
+          "raw": "A",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_postfix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_prefix_tie",
+          "raw": "B",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "subtract_calculation",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "unclear",
+          "raw": null,
+          "source": "fallback",
+          "reason": "unclear"
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        },
+        {
+          "choice": "conversion_boundary",
+          "raw": "C",
+          "source": "model",
+          "reason": null
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "group": "subtraction",
+      "expression": "18 7 -",
+      "prefix": false,
+      "note": "I understand how to place the values once removed. What does the top of a horizontal stack mean?",
+      "expected": "pop_top"
+    },
+    {
+      "group": "subtraction",
+      "expression": "18 7 -",
+      "prefix": false,
+      "note": "I removed the rightmost tile. I made that my starting number.",
+      "expected": "order"
+    },
+    {
+      "group": "subtraction",
+      "expression": "18 7 -",
+      "prefix": false,
+      "note": "I wrote eighteen minus seven, but wrote a minus sign in front of the number I got.",
+      "expected": "subtract_calculation"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 21 13",
+      "prefix": true,
+      "note": "I know which tile is on top, but I put the one I removed first after the minus.",
+      "expected": "prefix_order"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 21 13",
+      "prefix": true,
+      "note": "The order was twenty-one take away thirteen. I somehow wrote the opposite of what I calculated.",
+      "expected": "subtract_calculation"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 21 13",
+      "prefix": true,
+      "note": "I see the right-to-left arrow for reading the expression. Does that also tell me where to pull from the pile?",
+      "expected": "pop_top"
+    },
+    {
+      "group": "subtraction",
+      "expression": "11 24 -",
+      "prefix": false,
+      "note": "I subtracted twenty-four from eleven and copied just the distance between those numbers.",
+      "expected": "subtract_calculation"
+    },
+    {
+      "group": "subtraction",
+      "expression": "11 24 -",
+      "prefix": false,
+      "note": "The sign is fine once I have the two tiles. I don't know which end of the stack to grab.",
+      "expected": "pop_top"
+    },
+    {
+      "group": "subtraction",
+      "expression": "11 24 -",
+      "prefix": false,
+      "note": "I pulled from the right. I wrote that value before the minus.",
+      "expected": "order"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 14 25",
+      "prefix": true,
+      "note": "Do i unstack from where i added the last tile or from the other side",
+      "expected": "pop_top"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 14 25",
+      "prefix": true,
+      "note": "The order off the stack makes sense. I made the first pop the subtrahend.",
+      "expected": "prefix_order"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 14 25",
+      "prefix": true,
+      "note": "I kept fourteen before twenty-five. I thought the answer was the positive gap between them.",
+      "expected": "subtract_calculation"
+    },
+    {
+      "group": "subtraction",
+      "expression": "20 3 -",
+      "prefix": false,
+      "note": "My arithmetic is fine. I treated the top tile as the amount I start with.",
+      "expected": "order"
+    },
+    {
+      "group": "subtraction",
+      "expression": "20 3 -",
+      "prefix": false,
+      "note": "I got the subtraction part but i can never tell which comes off first.",
+      "expected": "pop_top"
+    },
+    {
+      "group": "subtraction",
+      "expression": "20 3 -",
+      "prefix": false,
+      "note": "I wrote twenty minus three. I thought the operation meant the result needed a dash.",
+      "expected": "subtract_calculation"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "I arranged it as seventeen minus twenty-eight. Lost the negative when I typed the result.",
+      "expected": "subtract_calculation"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "Before I write either operand, do I remove the oldest item first?",
+      "expected": "pop_top"
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "I took the last added item correctly but wrote the other one to the left of the sign.",
+      "expected": "prefix_order"
+    },
+    {
+      "group": "conversion",
+      "expression": "m*n+k",
+      "prefix": false,
+      "note": "Does adding outrank multiplying? I let the star stay put.",
+      "expected": "conversion_postfix_operator"
+    },
+    {
+      "group": "conversion",
+      "expression": "m*n+k",
+      "prefix": false,
+      "note": "Star comes out for sure but do i write it ahead of m n?",
+      "expected": "conversion_emit_right"
+    },
+    {
+      "group": "conversion",
+      "expression": "g-h*j",
+      "prefix": true,
+      "note": "I sent the star out after both variables, was that backwards?",
+      "expected": "conversion_emit_left"
+    },
+    {
+      "group": "conversion",
+      "expression": "g-h*j",
+      "prefix": true,
+      "note": "I assumed minus was stronger so it covers the star.",
+      "expected": "conversion_prefix_operator"
+    },
+    {
+      "group": "conversion",
+      "expression": "r+s*t",
+      "prefix": false,
+      "note": "If something leaves the stack does it become the first thing on my answer line?",
+      "expected": "conversion_emit_right"
+    },
+    {
+      "group": "conversion",
+      "expression": "r+s*t",
+      "prefix": false,
+      "note": "I just pop every time another operation comes along no matter the rank.",
+      "expected": "conversion_postfix_operator"
+    },
+    {
+      "group": "conversion",
+      "expression": "d*e-f",
+      "prefix": true,
+      "note": "Should the multiplication wait for subtraction to finish?",
+      "expected": "conversion_prefix_operator"
+    },
+    {
+      "group": "conversion",
+      "expression": "d*e-f",
+      "prefix": true,
+      "note": "Once its out im lost, which side of the letters do i write on",
+      "expected": "conversion_emit_left"
+    },
+    {
+      "group": "conversion",
+      "expression": "a*b*c",
+      "prefix": false,
+      "note": "Two multiplications are level so i saved both for later",
+      "expected": "conversion_postfix_tie"
+    },
+    {
+      "group": "conversion",
+      "expression": "a*b*c",
+      "prefix": false,
+      "note": "I already removed the star but my answer starts with it.",
+      "expected": "conversion_emit_right"
+    },
+    {
+      "group": "conversion",
+      "expression": "u*v*w",
+      "prefix": true,
+      "note": "I know the equal rank rule. Do popped symbols go last like in postfix?",
+      "expected": "conversion_emit_left"
+    },
+    {
+      "group": "conversion",
+      "expression": "u*v*w",
+      "prefix": true,
+      "note": "Same strength so I treated this just like scanning forwards.",
+      "expected": "conversion_prefix_tie"
+    },
+    {
+      "group": "conversion",
+      "expression": "z-(x*y)",
+      "prefix": false,
+      "note": "Can i skip the curved thing to reach the minus underneath",
+      "expected": "conversion_boundary"
+    },
+    {
+      "group": "conversion",
+      "expression": "z-(x*y)",
+      "prefix": false,
+      "note": "Brackets make sense. I need help deciding which end to add symbols to.",
+      "expected": "conversion_emit_right"
+    },
+    {
+      "group": "conversion",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "After taking a sign off I always stick it behind the stuff I've written.",
+      "expected": "conversion_emit_left"
+    },
+    {
+      "group": "conversion",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "Does a closing paren block the star even though we're going backwards?",
+      "expected": "conversion_boundary"
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "idk",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "I guessed",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "Who won the football match?",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "Can you recommend a movie?",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "idk",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "I guessed",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "Who won the football match?",
+      "expected": "unclear"
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "Can you recommend a movie?",
+      "expected": "unclear"
+    }
+  ]
+}

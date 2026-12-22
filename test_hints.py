@@ -8,6 +8,18 @@ from hints import conversion_hint_context, hint_context, select_hint
 
 
 class HintTests(unittest.TestCase):
+    def test_unclear_notes_use_a_preset_without_a_diagnosis(self):
+        for context in (self.context, conversion_hint_context(
+                "+", ConversionState(("a", "b"), ("*",)), None,
+                ConversionState(("a", "b", "*"), ("+",)), "decide")):
+            with patch("hints.request_hint", return_value="U") as request:
+                vague = select_hint(replace(context, reasoning="idk!"), model="test")
+                request.assert_not_called()
+                unrelated = select_hint(replace(context, reasoning="What time is it?"), model="test")
+                for choice in (vague, unrelated):
+                    self.assertEqual((choice.source, choice.reason, choice.hint_id),
+                                     ("fallback", "unclear", context.fallback_id))
+
     def test_conversion_topics_follow_stack_and_reject_unavailable_labels(self):
         for stack, labels, fallback in (
             (("+", "("), "CD", "conversion_boundary"),

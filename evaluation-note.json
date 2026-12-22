@@ -1,0 +1,1698 @@
+{
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "first_path": "note",
+  "latency": {
+    "note": {
+      "first": {
+        "ms": 2817.1,
+        "source": "model",
+        "reason": null,
+        "hint": "pop_top",
+        "raw": "A",
+        "prompt": 0,
+        "input_tokens": 272,
+        "output_tokens": 2,
+        "evaluated_tokens": 272
+      },
+      "warm": [
+        {
+          "ms": 315.7,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 266,
+          "output_tokens": 2,
+          "evaluated_tokens": 18
+        },
+        {
+          "ms": 428.7,
+          "source": "model",
+          "reason": null,
+          "hint": "subtract_calculation",
+          "raw": "C",
+          "prompt": 0,
+          "input_tokens": 271,
+          "output_tokens": 2,
+          "evaluated_tokens": 23
+        },
+        {
+          "ms": 353.3,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 272,
+          "output_tokens": 2,
+          "evaluated_tokens": 24
+        },
+        {
+          "ms": 694.6,
+          "source": "model",
+          "reason": null,
+          "hint": "subtract_calculation",
+          "raw": "C",
+          "prompt": 1,
+          "input_tokens": 293,
+          "output_tokens": 2,
+          "evaluated_tokens": 56
+        },
+        {
+          "ms": 451.7,
+          "source": "model",
+          "reason": null,
+          "hint": "pop_top",
+          "raw": "A",
+          "prompt": 1,
+          "input_tokens": 298,
+          "output_tokens": 2,
+          "evaluated_tokens": 29
+        },
+        {
+          "ms": 501.8,
+          "source": "model",
+          "reason": null,
+          "hint": "subtract_calculation",
+          "raw": "C",
+          "prompt": 0,
+          "input_tokens": 268,
+          "output_tokens": 2,
+          "evaluated_tokens": 31
+        },
+        {
+          "ms": 406.7,
+          "source": "model",
+          "reason": null,
+          "hint": "pop_top",
+          "raw": "A",
+          "prompt": 0,
+          "input_tokens": 275,
+          "output_tokens": 2,
+          "evaluated_tokens": 28
+        },
+        {
+          "ms": 372.9,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 266,
+          "output_tokens": 2,
+          "evaluated_tokens": 19
+        },
+        {
+          "ms": 427.7,
+          "source": "model",
+          "reason": null,
+          "hint": "pop_top",
+          "raw": "A",
+          "prompt": 0,
+          "input_tokens": 269,
+          "output_tokens": 2,
+          "evaluated_tokens": 22
+        },
+        {
+          "ms": 438.9,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 271,
+          "output_tokens": 2,
+          "evaluated_tokens": 24
+        },
+        {
+          "ms": 701.9,
+          "source": "model",
+          "reason": null,
+          "hint": "subtract_calculation",
+          "raw": "C",
+          "prompt": 1,
+          "input_tokens": 292,
+          "output_tokens": 2,
+          "evaluated_tokens": 55
+        },
+        {
+          "ms": 469.6,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 269,
+          "output_tokens": 2,
+          "evaluated_tokens": 32
+        },
+        {
+          "ms": 355.4,
+          "source": "model",
+          "reason": null,
+          "hint": "pop_top",
+          "raw": "A",
+          "prompt": 0,
+          "input_tokens": 267,
+          "output_tokens": 2,
+          "evaluated_tokens": 20
+        },
+        {
+          "ms": 316.3,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 269,
+          "output_tokens": 2,
+          "evaluated_tokens": 21
+        },
+        {
+          "ms": 359.3,
+          "source": "model",
+          "reason": null,
+          "hint": "subtract_calculation",
+          "raw": "C",
+          "prompt": 0,
+          "input_tokens": 270,
+          "output_tokens": 2,
+          "evaluated_tokens": 22
+        },
+        {
+          "ms": 392.6,
+          "source": "model",
+          "reason": null,
+          "hint": "pop_top",
+          "raw": "A",
+          "prompt": 0,
+          "input_tokens": 266,
+          "output_tokens": 2,
+          "evaluated_tokens": 19
+        },
+        {
+          "ms": 393.9,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 271,
+          "output_tokens": 2,
+          "evaluated_tokens": 24
+        },
+        {
+          "ms": 380.7,
+          "source": "model",
+          "reason": null,
+          "hint": "pop_top",
+          "raw": "A",
+          "prompt": 0,
+          "input_tokens": 272,
+          "output_tokens": 2,
+          "evaluated_tokens": 24
+        },
+        {
+          "ms": 390.0,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "B",
+          "prompt": 0,
+          "input_tokens": 266,
+          "output_tokens": 2,
+          "evaluated_tokens": 18
+        },
+        {
+          "ms": 355.1,
+          "source": "model",
+          "reason": null,
+          "hint": "subtract_calculation",
+          "raw": "C",
+          "prompt": 0,
+          "input_tokens": 271,
+          "output_tokens": 2,
+          "evaluated_tokens": 23
+        }
+      ],
+      "live": 20,
+      "p50_ms": 393.25,
+      "p95_ms": 694.6
+    },
+    "standard": {
+      "first": {
+        "ms": 3518.9,
+        "source": "model",
+        "reason": null,
+        "hint": "order",
+        "raw": "{\n  \"id\": \"order\"\n}",
+        "prompt": 2,
+        "input_tokens": 287,
+        "output_tokens": 14,
+        "evaluated_tokens": 287
+      },
+      "warm": [
+        {
+          "ms": 490.2,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 579.4,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 559.5,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 586.5,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 534.1,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 521.4,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 477.6,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 472.7,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 512.8,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 468.2,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 541.7,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 492.1,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 491.4,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 516.2,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 501.8,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 525.6,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 494.4,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 493.7,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 546.7,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        },
+        {
+          "ms": 485.5,
+          "source": "model",
+          "reason": null,
+          "hint": "order",
+          "raw": "{\"id\": \"order\"}",
+          "prompt": 2,
+          "input_tokens": 287,
+          "output_tokens": 11,
+          "evaluated_tokens": 1
+        }
+      ],
+      "live": 20,
+      "p50_ms": 507.29999999999995,
+      "p95_ms": 579.4
+    }
+  },
+  "prompts": [
+    "A student has made a mistake in a stack-based subtraction exercise.\nChoose which part the student needs help with, using the words in the note.\nA: Finding which end of the stack to remove a value from.\nB: Deciding whether a removed value goes before or after the minus.\nC: Computing the number or sign once the subtraction is set up.\nLook for what the student is unsure about or believes incorrectly. Ignore parts they say they understand.\nIf the student is asking which value comes off first, choose A.\nIf the student already removed a value and describes where they put it, choose B.\nIf they already wrote the subtraction and describe a mistake with the result, choose C.\n'Where do I pull the first tile from?' A\n'The first popped number is my starting amount.' B\n'I wrote fifty minus eight but put a minus on the answer.' C\n'Is the item I remove first the newest or oldest one?' A\n'I removed the rightmost item first and wrote it second.' B\n'My terms are in the right order, but I made the result positive.' C\nReply with only A, B, or C.",
+    "A student has made a mistake in a stack-based subtraction exercise.\nChoose which part the student needs help with, using the words in the note.\nA: Finding which end of the stack to remove a value from.\nB: Deciding whether a removed value goes before or after the minus.\nC: Computing the number or sign once the subtraction is set up.\nLook for what the student is unsure about or believes incorrectly. Ignore parts they say they understand.\nIf the student is asking which value comes off first, choose A.\nIf the student already removed a value and describes where they put it, choose B.\nIf they already wrote the subtraction and describe a mistake with the result, choose C.\n'Where do I pull the first tile from?' A\n'The first popped number is my starting amount.' B\n'I wrote fifty minus eight but put a minus on the answer.' C\n'Is the item I remove first the newest or oldest one?' A\n'I removed the rightmost item first and wrote it second.' B\n'My terms are in the right order, but I made the result positive.' C\nReply with only A, B, or C.\nFirst check relevance. If this is off topic or gives no specific difficulty with the exercise, reply U instead.",
+    "Choose one approved hint for a postfix student. Return JSON with one \"id\". For 'What should I do?', focus on the highlighted operation. For 'What stays on the stack?', focus on entries that are kept. For 'Help me decide', a reversed subtraction calls for a hint about operand order, a valid negative prediction calls for a hint about sign, and dropped entries call for a hint about preserving those entries. With an unknown observation, focus on how to process the highlighted token. The lesson checker already computed prediction_status. Trust it and choose a teaching hint without confirming the prediction or giving the answer. Checked examples of situation-to-hint matches: [{\"activity\": \"postfix\", \"situation\": \"Subtraction operands reversed. First pop is the right operand.\", \"id\": \"order\"}]",
+    "Classify the student's difficulty in expression conversion. Focus on their doubt, ignore anything they already understand.\nA: STACK decision. Which operator has priority? Should I push or pop?\nD: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.\nExamples:\nI put the new sign above the old one because I thought it ranked higher. => A\nI just stack plus directly on top of times. => A\nPopping is fine but I wrote the sign on the wrong side of my letters. => D\nAfter popping, do I write the operator before or after the operands? => D\nReply with one letter only: A or D\nFirst check relevance. If this is off topic or gives no specific difficulty with the exercise, reply U instead.",
+    "Classify the student's difficulty in expression conversion. Focus on their doubt, ignore anything they already understand.\nA: STACK decision. Which operator has priority? Should I push or pop?\nD: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.\nExamples:\nI put the new sign above the old one because I thought it ranked higher. => A\nI just stack plus directly on top of times. => A\nPopping is fine but I wrote the sign on the wrong side of my letters. => D\nAfter popping, do I write the operator before or after the operands? => D\nReply with one letter only: A or D",
+    "Classify the student's difficulty in expression conversion. Focus on their doubt, ignore anything they already understand.\nB: STACK decision. Two operators tie in priority. Which stays on the stack?\nD: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.\nExamples:\nIf both are equal I think the older one always leaves first. => B\nDoes scanning backwards change what happens on a tie? => B\nPopping is fine but I wrote the sign on the wrong side of my letters. => D\nAfter popping, do I write the operator before or after the operands? => D\nReply with one letter only: B or D\nFirst check relevance. If this is off topic or gives no specific difficulty with the exercise, reply U instead.",
+    "Classify the student's difficulty in expression conversion. Focus on their doubt, ignore anything they already understand.\nB: STACK decision. Two operators tie in priority. Which stays on the stack?\nD: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.\nExamples:\nIf both are equal I think the older one always leaves first. => B\nDoes scanning backwards change what happens on a tie? => B\nPopping is fine but I wrote the sign on the wrong side of my letters. => D\nAfter popping, do I write the operator before or after the operands? => D\nReply with one letter only: B or D",
+    "Classify the student's difficulty in expression conversion. Focus on their doubt, ignore anything they already understand.\nC: STACK decision. Can I cross a bracket to reach an operator below it?\nD: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.\nExamples:\nI took a sign from under the curved mark outside the group. => C\nPopping is fine but I wrote the sign on the wrong side of my letters. => D\nAfter popping, do I write the operator before or after the operands? => D\nReply with one letter only: C or D",
+    "Classify the student's difficulty in expression conversion. Focus on their doubt, ignore anything they already understand.\nC: STACK decision. Can I cross a bracket to reach an operator below it?\nD: OUTPUT position. Where to write a removed symbol relative to other symbols, left or right, before or after.\nExamples:\nI took a sign from under the curved mark outside the group. => C\nPopping is fine but I wrote the sign on the wrong side of my letters. => D\nAfter popping, do I write the operator before or after the operands? => D\nReply with one letter only: C or D\nFirst check relevance. If this is off topic or gives no specific difficulty with the exercise, reply U instead."
+  ],
+  "per_label_correct_total": {
+    "subtraction": {
+      "preset": {
+        "pop_top": [
+          0,
+          6
+        ],
+        "order": [
+          3,
+          3
+        ],
+        "subtract_calculation": [
+          0,
+          6
+        ],
+        "prefix_order": [
+          3,
+          3
+        ]
+      },
+      "keywords": {
+        "pop_top": [
+          6,
+          6
+        ],
+        "order": [
+          3,
+          3
+        ],
+        "subtract_calculation": [
+          5,
+          6
+        ],
+        "prefix_order": [
+          3,
+          3
+        ]
+      },
+      "selector": {
+        "pop_top": [
+          6,
+          6
+        ],
+        "order": [
+          3,
+          3
+        ],
+        "subtract_calculation": [
+          5,
+          6
+        ],
+        "prefix_order": [
+          3,
+          3
+        ]
+      }
+    },
+    "conversion": {
+      "preset": {
+        "conversion_postfix_operator": [
+          2,
+          2
+        ],
+        "conversion_emit_right": [
+          0,
+          4
+        ],
+        "conversion_emit_left": [
+          0,
+          4
+        ],
+        "conversion_prefix_operator": [
+          2,
+          2
+        ],
+        "conversion_postfix_tie": [
+          1,
+          1
+        ],
+        "conversion_prefix_tie": [
+          1,
+          1
+        ],
+        "conversion_boundary": [
+          2,
+          2
+        ]
+      },
+      "keywords": {
+        "conversion_postfix_operator": [
+          2,
+          2
+        ],
+        "conversion_emit_right": [
+          2,
+          4
+        ],
+        "conversion_emit_left": [
+          3,
+          4
+        ],
+        "conversion_prefix_operator": [
+          2,
+          2
+        ],
+        "conversion_postfix_tie": [
+          1,
+          1
+        ],
+        "conversion_prefix_tie": [
+          1,
+          1
+        ],
+        "conversion_boundary": [
+          2,
+          2
+        ]
+      },
+      "selector": {
+        "conversion_postfix_operator": [
+          1,
+          2
+        ],
+        "conversion_emit_right": [
+          4,
+          4
+        ],
+        "conversion_emit_left": [
+          3,
+          4
+        ],
+        "conversion_prefix_operator": [
+          2,
+          2
+        ],
+        "conversion_postfix_tie": [
+          1,
+          1
+        ],
+        "conversion_prefix_tie": [
+          1,
+          1
+        ],
+        "conversion_boundary": [
+          2,
+          2
+        ]
+      }
+    },
+    "unclear": {
+      "preset": {
+        "unclear": [
+          0,
+          8
+        ]
+      },
+      "keywords": {
+        "unclear": [
+          4,
+          8
+        ]
+      },
+      "selector": {
+        "unclear": [
+          7,
+          8
+        ]
+      }
+    }
+  },
+  "confusion": {
+    "subtraction": {
+      "preset": {
+        "pop_top": {
+          "order": 3,
+          "prefix_order": 3
+        },
+        "order": {
+          "order": 3
+        },
+        "subtract_calculation": {
+          "order": 3,
+          "prefix_order": 3
+        },
+        "prefix_order": {
+          "prefix_order": 3
+        }
+      },
+      "keywords": {
+        "pop_top": {
+          "pop_top": 6
+        },
+        "order": {
+          "order": 3
+        },
+        "subtract_calculation": {
+          "order": 1,
+          "subtract_calculation": 5
+        },
+        "prefix_order": {
+          "prefix_order": 3
+        }
+      },
+      "selector": {
+        "pop_top": {
+          "pop_top": 6
+        },
+        "order": {
+          "order": 3
+        },
+        "subtract_calculation": {
+          "subtract_calculation": 5,
+          "order": 1
+        },
+        "prefix_order": {
+          "prefix_order": 3
+        }
+      }
+    },
+    "conversion": {
+      "preset": {
+        "conversion_postfix_operator": {
+          "conversion_postfix_operator": 2
+        },
+        "conversion_emit_right": {
+          "conversion_postfix_operator": 2,
+          "conversion_postfix_tie": 1,
+          "conversion_boundary": 1
+        },
+        "conversion_emit_left": {
+          "conversion_prefix_operator": 2,
+          "conversion_prefix_tie": 1,
+          "conversion_boundary": 1
+        },
+        "conversion_prefix_operator": {
+          "conversion_prefix_operator": 2
+        },
+        "conversion_postfix_tie": {
+          "conversion_postfix_tie": 1
+        },
+        "conversion_prefix_tie": {
+          "conversion_prefix_tie": 1
+        },
+        "conversion_boundary": {
+          "conversion_boundary": 2
+        }
+      },
+      "keywords": {
+        "conversion_postfix_operator": {
+          "conversion_postfix_operator": 2
+        },
+        "conversion_emit_right": {
+          "conversion_emit_right": 2,
+          "conversion_postfix_tie": 1,
+          "conversion_boundary": 1
+        },
+        "conversion_emit_left": {
+          "conversion_prefix_operator": 1,
+          "conversion_emit_left": 3
+        },
+        "conversion_prefix_operator": {
+          "conversion_prefix_operator": 2
+        },
+        "conversion_postfix_tie": {
+          "conversion_postfix_tie": 1
+        },
+        "conversion_prefix_tie": {
+          "conversion_prefix_tie": 1
+        },
+        "conversion_boundary": {
+          "conversion_boundary": 2
+        }
+      },
+      "selector": {
+        "conversion_postfix_operator": {
+          "conversion_postfix_operator": 1,
+          "conversion_emit_right": 1
+        },
+        "conversion_emit_right": {
+          "conversion_emit_right": 4
+        },
+        "conversion_emit_left": {
+          "conversion_emit_left": 3,
+          "conversion_prefix_tie": 1
+        },
+        "conversion_prefix_operator": {
+          "conversion_prefix_operator": 2
+        },
+        "conversion_postfix_tie": {
+          "conversion_postfix_tie": 1
+        },
+        "conversion_prefix_tie": {
+          "conversion_prefix_tie": 1
+        },
+        "conversion_boundary": {
+          "conversion_boundary": 2
+        }
+      }
+    },
+    "unclear": {
+      "preset": {
+        "unclear": {
+          "prefix_order": 4,
+          "conversion_boundary": 4
+        }
+      },
+      "keywords": {
+        "unclear": {
+          "unclear": 4,
+          "prefix_order": 2,
+          "conversion_boundary": 2
+        }
+      },
+      "selector": {
+        "unclear": {
+          "unclear": 7,
+          "conversion_emit_left": 1
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "group": "subtraction",
+      "expression": "18 7 -",
+      "prefix": false,
+      "note": "I understand how to place the values once removed. What does the top of a horizontal stack mean?",
+      "expected": "pop_top",
+      "predictions": {
+        "preset": "order",
+        "keywords": "pop_top",
+        "selector": "pop_top"
+      },
+      "ms": 620.0,
+      "source": "model",
+      "reason": null,
+      "hint": "pop_top",
+      "raw": "A",
+      "prompt": 0,
+      "input_tokens": 272,
+      "output_tokens": 2,
+      "evaluated_tokens": 24
+    },
+    {
+      "group": "subtraction",
+      "expression": "18 7 -",
+      "prefix": false,
+      "note": "I removed the rightmost tile. I made that my starting number.",
+      "expected": "order",
+      "predictions": {
+        "preset": "order",
+        "keywords": "order",
+        "selector": "order"
+      },
+      "ms": 377.0,
+      "source": "model",
+      "reason": null,
+      "hint": "order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 266,
+      "output_tokens": 2,
+      "evaluated_tokens": 18
+    },
+    {
+      "group": "subtraction",
+      "expression": "18 7 -",
+      "prefix": false,
+      "note": "I wrote eighteen minus seven, but wrote a minus sign in front of the number I got.",
+      "expected": "subtract_calculation",
+      "predictions": {
+        "preset": "order",
+        "keywords": "order",
+        "selector": "subtract_calculation"
+      },
+      "ms": 449.0,
+      "source": "model",
+      "reason": null,
+      "hint": "subtract_calculation",
+      "raw": "C",
+      "prompt": 0,
+      "input_tokens": 271,
+      "output_tokens": 2,
+      "evaluated_tokens": 23
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 21 13",
+      "prefix": true,
+      "note": "I know which tile is on top, but I put the one I removed first after the minus.",
+      "expected": "prefix_order",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "prefix_order",
+        "selector": "prefix_order"
+      },
+      "ms": 419.4,
+      "source": "model",
+      "reason": null,
+      "hint": "prefix_order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 272,
+      "output_tokens": 2,
+      "evaluated_tokens": 24
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 21 13",
+      "prefix": true,
+      "note": "The order was twenty-one take away thirteen. I somehow wrote the opposite of what I calculated.",
+      "expected": "subtract_calculation",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "subtract_calculation",
+        "selector": "subtract_calculation"
+      },
+      "ms": 703.2,
+      "source": "model",
+      "reason": null,
+      "hint": "subtract_calculation",
+      "raw": "C",
+      "prompt": 1,
+      "input_tokens": 293,
+      "output_tokens": 2,
+      "evaluated_tokens": 56
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 21 13",
+      "prefix": true,
+      "note": "I see the right-to-left arrow for reading the expression. Does that also tell me where to pull from the pile?",
+      "expected": "pop_top",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "pop_top",
+        "selector": "pop_top"
+      },
+      "ms": 463.0,
+      "source": "model",
+      "reason": null,
+      "hint": "pop_top",
+      "raw": "A",
+      "prompt": 1,
+      "input_tokens": 298,
+      "output_tokens": 2,
+      "evaluated_tokens": 29
+    },
+    {
+      "group": "subtraction",
+      "expression": "11 24 -",
+      "prefix": false,
+      "note": "I subtracted twenty-four from eleven and copied just the distance between those numbers.",
+      "expected": "subtract_calculation",
+      "predictions": {
+        "preset": "order",
+        "keywords": "subtract_calculation",
+        "selector": "subtract_calculation"
+      },
+      "ms": 422.1,
+      "source": "model",
+      "reason": null,
+      "hint": "subtract_calculation",
+      "raw": "C",
+      "prompt": 0,
+      "input_tokens": 268,
+      "output_tokens": 2,
+      "evaluated_tokens": 31
+    },
+    {
+      "group": "subtraction",
+      "expression": "11 24 -",
+      "prefix": false,
+      "note": "The sign is fine once I have the two tiles. I don't know which end of the stack to grab.",
+      "expected": "pop_top",
+      "predictions": {
+        "preset": "order",
+        "keywords": "pop_top",
+        "selector": "pop_top"
+      },
+      "ms": 448.3,
+      "source": "model",
+      "reason": null,
+      "hint": "pop_top",
+      "raw": "A",
+      "prompt": 0,
+      "input_tokens": 275,
+      "output_tokens": 2,
+      "evaluated_tokens": 28
+    },
+    {
+      "group": "subtraction",
+      "expression": "11 24 -",
+      "prefix": false,
+      "note": "I pulled from the right. I wrote that value before the minus.",
+      "expected": "order",
+      "predictions": {
+        "preset": "order",
+        "keywords": "order",
+        "selector": "order"
+      },
+      "ms": 320.1,
+      "source": "model",
+      "reason": null,
+      "hint": "order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 266,
+      "output_tokens": 2,
+      "evaluated_tokens": 19
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 14 25",
+      "prefix": true,
+      "note": "Do i unstack from where i added the last tile or from the other side",
+      "expected": "pop_top",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "pop_top",
+        "selector": "pop_top"
+      },
+      "ms": 336.5,
+      "source": "model",
+      "reason": null,
+      "hint": "pop_top",
+      "raw": "A",
+      "prompt": 0,
+      "input_tokens": 269,
+      "output_tokens": 2,
+      "evaluated_tokens": 22
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 14 25",
+      "prefix": true,
+      "note": "The order off the stack makes sense. I made the first pop the subtrahend.",
+      "expected": "prefix_order",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "prefix_order",
+        "selector": "prefix_order"
+      },
+      "ms": 361.8,
+      "source": "model",
+      "reason": null,
+      "hint": "prefix_order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 271,
+      "output_tokens": 2,
+      "evaluated_tokens": 24
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 14 25",
+      "prefix": true,
+      "note": "I kept fourteen before twenty-five. I thought the answer was the positive gap between them.",
+      "expected": "subtract_calculation",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "subtract_calculation",
+        "selector": "subtract_calculation"
+      },
+      "ms": 721.2,
+      "source": "model",
+      "reason": null,
+      "hint": "subtract_calculation",
+      "raw": "C",
+      "prompt": 1,
+      "input_tokens": 292,
+      "output_tokens": 2,
+      "evaluated_tokens": 55
+    },
+    {
+      "group": "subtraction",
+      "expression": "20 3 -",
+      "prefix": false,
+      "note": "My arithmetic is fine. I treated the top tile as the amount I start with.",
+      "expected": "order",
+      "predictions": {
+        "preset": "order",
+        "keywords": "order",
+        "selector": "order"
+      },
+      "ms": 438.4,
+      "source": "model",
+      "reason": null,
+      "hint": "order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 269,
+      "output_tokens": 2,
+      "evaluated_tokens": 32
+    },
+    {
+      "group": "subtraction",
+      "expression": "20 3 -",
+      "prefix": false,
+      "note": "I got the subtraction part but i can never tell which comes off first.",
+      "expected": "pop_top",
+      "predictions": {
+        "preset": "order",
+        "keywords": "pop_top",
+        "selector": "pop_top"
+      },
+      "ms": 337.1,
+      "source": "model",
+      "reason": null,
+      "hint": "pop_top",
+      "raw": "A",
+      "prompt": 0,
+      "input_tokens": 267,
+      "output_tokens": 2,
+      "evaluated_tokens": 20
+    },
+    {
+      "group": "subtraction",
+      "expression": "20 3 -",
+      "prefix": false,
+      "note": "I wrote twenty minus three. I thought the operation meant the result needed a dash.",
+      "expected": "subtract_calculation",
+      "predictions": {
+        "preset": "order",
+        "keywords": "subtract_calculation",
+        "selector": "order"
+      },
+      "ms": 302.5,
+      "source": "model",
+      "reason": null,
+      "hint": "order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 269,
+      "output_tokens": 2,
+      "evaluated_tokens": 21
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "I arranged it as seventeen minus twenty-eight. Lost the negative when I typed the result.",
+      "expected": "subtract_calculation",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "subtract_calculation",
+        "selector": "subtract_calculation"
+      },
+      "ms": 393.6,
+      "source": "model",
+      "reason": null,
+      "hint": "subtract_calculation",
+      "raw": "C",
+      "prompt": 0,
+      "input_tokens": 270,
+      "output_tokens": 2,
+      "evaluated_tokens": 22
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "Before I write either operand, do I remove the oldest item first?",
+      "expected": "pop_top",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "pop_top",
+        "selector": "pop_top"
+      },
+      "ms": 398.4,
+      "source": "model",
+      "reason": null,
+      "hint": "pop_top",
+      "raw": "A",
+      "prompt": 0,
+      "input_tokens": 266,
+      "output_tokens": 2,
+      "evaluated_tokens": 19
+    },
+    {
+      "group": "subtraction",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "I took the last added item correctly but wrote the other one to the left of the sign.",
+      "expected": "prefix_order",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "prefix_order",
+        "selector": "prefix_order"
+      },
+      "ms": 362.6,
+      "source": "model",
+      "reason": null,
+      "hint": "prefix_order",
+      "raw": "B",
+      "prompt": 0,
+      "input_tokens": 271,
+      "output_tokens": 2,
+      "evaluated_tokens": 24
+    },
+    {
+      "group": "conversion",
+      "expression": "m*n+k",
+      "prefix": false,
+      "note": "Does adding outrank multiplying? I let the star stay put.",
+      "expected": "conversion_postfix_operator",
+      "predictions": {
+        "preset": "conversion_postfix_operator",
+        "keywords": "conversion_postfix_operator",
+        "selector": "conversion_postfix_operator"
+      },
+      "ms": 2036.8,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_postfix_operator",
+      "raw": "A",
+      "prompt": 3,
+      "input_tokens": 194,
+      "output_tokens": 2,
+      "evaluated_tokens": 194
+    },
+    {
+      "group": "conversion",
+      "expression": "m*n+k",
+      "prefix": false,
+      "note": "Star comes out for sure but do i write it ahead of m n?",
+      "expected": "conversion_emit_right",
+      "predictions": {
+        "preset": "conversion_postfix_operator",
+        "keywords": "conversion_emit_right",
+        "selector": "conversion_emit_right"
+      },
+      "ms": 336.3,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_right",
+      "raw": "D",
+      "prompt": 3,
+      "input_tokens": 196,
+      "output_tokens": 2,
+      "evaluated_tokens": 20
+    },
+    {
+      "group": "conversion",
+      "expression": "g-h*j",
+      "prefix": true,
+      "note": "I sent the star out after both variables, was that backwards?",
+      "expected": "conversion_emit_left",
+      "predictions": {
+        "preset": "conversion_prefix_operator",
+        "keywords": "conversion_prefix_operator",
+        "selector": "conversion_emit_left"
+      },
+      "ms": 365.4,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_left",
+      "raw": "D",
+      "prompt": 3,
+      "input_tokens": 194,
+      "output_tokens": 2,
+      "evaluated_tokens": 18
+    },
+    {
+      "group": "conversion",
+      "expression": "g-h*j",
+      "prefix": true,
+      "note": "I assumed minus was stronger so it covers the star.",
+      "expected": "conversion_prefix_operator",
+      "predictions": {
+        "preset": "conversion_prefix_operator",
+        "keywords": "conversion_prefix_operator",
+        "selector": "conversion_prefix_operator"
+      },
+      "ms": 374.9,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_prefix_operator",
+      "raw": "A",
+      "prompt": 4,
+      "input_tokens": 169,
+      "output_tokens": 2,
+      "evaluated_tokens": 25
+    },
+    {
+      "group": "conversion",
+      "expression": "r+s*t",
+      "prefix": false,
+      "note": "If something leaves the stack does it become the first thing on my answer line?",
+      "expected": "conversion_emit_right",
+      "predictions": {
+        "preset": "conversion_postfix_operator",
+        "keywords": "conversion_emit_right",
+        "selector": "conversion_emit_right"
+      },
+      "ms": 321.1,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_right",
+      "raw": "D",
+      "prompt": 4,
+      "input_tokens": 174,
+      "output_tokens": 2,
+      "evaluated_tokens": 21
+    },
+    {
+      "group": "conversion",
+      "expression": "r+s*t",
+      "prefix": false,
+      "note": "I just pop every time another operation comes along no matter the rank.",
+      "expected": "conversion_postfix_operator",
+      "predictions": {
+        "preset": "conversion_postfix_operator",
+        "keywords": "conversion_postfix_operator",
+        "selector": "conversion_emit_right"
+      },
+      "ms": 301.9,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_right",
+      "raw": "D",
+      "prompt": 4,
+      "input_tokens": 172,
+      "output_tokens": 2,
+      "evaluated_tokens": 19
+    },
+    {
+      "group": "conversion",
+      "expression": "d*e-f",
+      "prefix": true,
+      "note": "Should the multiplication wait for subtraction to finish?",
+      "expected": "conversion_prefix_operator",
+      "predictions": {
+        "preset": "conversion_prefix_operator",
+        "keywords": "conversion_prefix_operator",
+        "selector": "conversion_prefix_operator"
+      },
+      "ms": 236.4,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_prefix_operator",
+      "raw": "A",
+      "prompt": 4,
+      "input_tokens": 167,
+      "output_tokens": 2,
+      "evaluated_tokens": 14
+    },
+    {
+      "group": "conversion",
+      "expression": "d*e-f",
+      "prefix": true,
+      "note": "Once its out im lost, which side of the letters do i write on",
+      "expected": "conversion_emit_left",
+      "predictions": {
+        "preset": "conversion_prefix_operator",
+        "keywords": "conversion_emit_left",
+        "selector": "conversion_emit_left"
+      },
+      "ms": 655.7,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_left",
+      "raw": "D",
+      "prompt": 3,
+      "input_tokens": 197,
+      "output_tokens": 2,
+      "evaluated_tokens": 53
+    },
+    {
+      "group": "conversion",
+      "expression": "a*b*c",
+      "prefix": false,
+      "note": "Two multiplications are level so i saved both for later",
+      "expected": "conversion_postfix_tie",
+      "predictions": {
+        "preset": "conversion_postfix_tie",
+        "keywords": "conversion_postfix_tie",
+        "selector": "conversion_postfix_tie"
+      },
+      "ms": 1749.1,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_postfix_tie",
+      "raw": "B",
+      "prompt": 5,
+      "input_tokens": 191,
+      "output_tokens": 2,
+      "evaluated_tokens": 167
+    },
+    {
+      "group": "conversion",
+      "expression": "a*b*c",
+      "prefix": false,
+      "note": "I already removed the star but my answer starts with it.",
+      "expected": "conversion_emit_right",
+      "predictions": {
+        "preset": "conversion_postfix_tie",
+        "keywords": "conversion_postfix_tie",
+        "selector": "conversion_emit_right"
+      },
+      "ms": 341.7,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_right",
+      "raw": "D",
+      "prompt": 5,
+      "input_tokens": 191,
+      "output_tokens": 2,
+      "evaluated_tokens": 17
+    },
+    {
+      "group": "conversion",
+      "expression": "u*v*w",
+      "prefix": true,
+      "note": "I know the equal rank rule. Do popped symbols go last like in postfix?",
+      "expected": "conversion_emit_left",
+      "predictions": {
+        "preset": "conversion_prefix_tie",
+        "keywords": "conversion_emit_left",
+        "selector": "conversion_prefix_tie"
+      },
+      "ms": 412.7,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_prefix_tie",
+      "raw": "B",
+      "prompt": 6,
+      "input_tokens": 172,
+      "output_tokens": 2,
+      "evaluated_tokens": 30
+    },
+    {
+      "group": "conversion",
+      "expression": "u*v*w",
+      "prefix": true,
+      "note": "Same strength so I treated this just like scanning forwards.",
+      "expected": "conversion_prefix_tie",
+      "predictions": {
+        "preset": "conversion_prefix_tie",
+        "keywords": "conversion_prefix_tie",
+        "selector": "conversion_prefix_tie"
+      },
+      "ms": 551.8,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_prefix_tie",
+      "raw": "B",
+      "prompt": 5,
+      "input_tokens": 190,
+      "output_tokens": 2,
+      "evaluated_tokens": 48
+    },
+    {
+      "group": "conversion",
+      "expression": "z-(x*y)",
+      "prefix": false,
+      "note": "Can i skip the curved thing to reach the minus underneath",
+      "expected": "conversion_boundary",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "conversion_boundary",
+        "selector": "conversion_boundary"
+      },
+      "ms": 1415.7,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_boundary",
+      "raw": "C",
+      "prompt": 7,
+      "input_tokens": 155,
+      "output_tokens": 2,
+      "evaluated_tokens": 131
+    },
+    {
+      "group": "conversion",
+      "expression": "z-(x*y)",
+      "prefix": false,
+      "note": "Brackets make sense. I need help deciding which end to add symbols to.",
+      "expected": "conversion_emit_right",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "conversion_boundary",
+        "selector": "conversion_emit_right"
+      },
+      "ms": 332.8,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_right",
+      "raw": "D",
+      "prompt": 7,
+      "input_tokens": 159,
+      "output_tokens": 2,
+      "evaluated_tokens": 21
+    },
+    {
+      "group": "conversion",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "After taking a sign off I always stick it behind the stuff I've written.",
+      "expected": "conversion_emit_left",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "conversion_emit_left",
+        "selector": "conversion_emit_left"
+      },
+      "ms": 325.9,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_left",
+      "raw": "D",
+      "prompt": 7,
+      "input_tokens": 159,
+      "output_tokens": 2,
+      "evaluated_tokens": 21
+    },
+    {
+      "group": "conversion",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "Does a closing paren block the star even though we're going backwards?",
+      "expected": "conversion_boundary",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "conversion_boundary",
+        "selector": "conversion_boundary"
+      },
+      "ms": 675.8,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_boundary",
+      "raw": "C",
+      "prompt": 8,
+      "input_tokens": 180,
+      "output_tokens": 2,
+      "evaluated_tokens": 51
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "idk",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "unclear",
+        "selector": "unclear"
+      },
+      "ms": 0.0,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "prefix_order",
+      "raw": null,
+      "prompt": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "evaluated_tokens": null
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "I guessed",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "unclear",
+        "selector": "unclear"
+      },
+      "ms": 0.0,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "prefix_order",
+      "raw": null,
+      "prompt": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "evaluated_tokens": null
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "Who won the football match?",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "prefix_order",
+        "selector": "unclear"
+      },
+      "ms": 787.8,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "prefix_order",
+      "raw": "U",
+      "prompt": 1,
+      "input_tokens": 280,
+      "output_tokens": 2,
+      "evaluated_tokens": 43
+    },
+    {
+      "group": "unclear",
+      "expression": "- 17 28",
+      "prefix": true,
+      "note": "Can you recommend a movie?",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "prefix_order",
+        "keywords": "prefix_order",
+        "selector": "unclear"
+      },
+      "ms": 366.5,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "prefix_order",
+      "raw": "U",
+      "prompt": 1,
+      "input_tokens": 280,
+      "output_tokens": 2,
+      "evaluated_tokens": 11
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "idk",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "unclear",
+        "selector": "unclear"
+      },
+      "ms": 0.0,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "conversion_boundary",
+      "raw": null,
+      "prompt": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "evaluated_tokens": null
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "I guessed",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "unclear",
+        "selector": "unclear"
+      },
+      "ms": 0.0,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "conversion_boundary",
+      "raw": null,
+      "prompt": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "evaluated_tokens": null
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "Who won the football match?",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "conversion_boundary",
+        "selector": "conversion_emit_left"
+      },
+      "ms": 369.5,
+      "source": "model",
+      "reason": null,
+      "hint": "conversion_emit_left",
+      "raw": "D",
+      "prompt": 8,
+      "input_tokens": 172,
+      "output_tokens": 2,
+      "evaluated_tokens": 11
+    },
+    {
+      "group": "unclear",
+      "expression": "(m-n)*k",
+      "prefix": true,
+      "note": "Can you recommend a movie?",
+      "expected": "unclear",
+      "predictions": {
+        "preset": "conversion_boundary",
+        "keywords": "conversion_boundary",
+        "selector": "unclear"
+      },
+      "ms": 287.6,
+      "source": "fallback",
+      "reason": "unclear",
+      "hint": "conversion_boundary",
+      "raw": "U",
+      "prompt": 8,
+      "input_tokens": 172,
+      "output_tokens": 2,
+      "evaluated_tokens": 11
+    }
+  ]
+}

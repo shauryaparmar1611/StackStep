@@ -37,7 +37,7 @@ class LessonTests(unittest.TestCase):
             with patch("hints.request_hint", return_value="A"):
                 page = self.client.post("/hint", data=values).get_data(as_text=True)
         self.assertIn("Try a pop-order follow-up", page)
-        self.assertIn("9 4 -", page)
+        self.assertIn("4 11 -", page)
         self.assertIn('value="0-2"', page)
         page = self.send("0-2", "5")
         self.assertIn("Try a pop-order follow-up", page)
@@ -46,7 +46,7 @@ class LessonTests(unittest.TestCase):
         self.assertIn("Pop-order follow-up", page)
         self.assertIn("0 hints used", page)
         cursor = re.search(r'name="cursor" value="([^"]+)"', page)[1].rsplit("-", 1)[0]
-        for step, answer in enumerate(("9", "9 4", "5")):
+        for step, answer in enumerate(("4", "4 11", "-7")):
             page = self.send(f"{cursor}-{step}", answer)
         self.assertIn("follow-up subtraction on the first try without a hint", page)
         self.assertNotIn("Try a pop-order follow-up", page)
@@ -195,7 +195,8 @@ class LessonTests(unittest.TestCase):
         self.assertEqual(context.observation, "operands_reversed")
         self.assertEqual(context.stack, [7, 2])
         with self.client.session_transaction() as state:
-            self.assertEqual(dict(state), {"step": 2, "hint_count": 1, "hinted_steps": [2]})
+            self.assertEqual(dict(state), {"step": 2, "hint_count": 1, "hinted_steps": [2],
+                                           "twin_offer": {"topic": "placement", "expression": "4 11 -", "step": 2}})
 
     def test_fallback_honors_help_choice(self):
         self.send("0-0", "7")

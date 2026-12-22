@@ -5,7 +5,7 @@
 <main>
 <div class="banner glass relative isolate overflow-hidden rounded-3xl">
 <div class="illustration" aria-hidden="true"><div class="orbit"></div><div class="plates"><i></i><i></i><i></i></div><span>+</span><span>×</span><span>−</span><span>=</span></div>
-<div class="exercise"><span>{{ 'Pop-order follow-up' if twin_active else 'Custom exercise' if custom else 'Exercise %d of %d'|format(number+1,total) }}</span>
+<div class="exercise"><span>{% if drill %}{{ topics[topic] }} · Drill {{ drill.index+1 }}/3{% elif twin_active %}{{ 'Pop-order' if topic=='pop' else topics[topic] }} follow-up{% else %}{{ 'Custom exercise' if custom else 'Exercise %d of %d'|format(number+1,total) }}{% endif %}</span>
 {% if not custom %}<div class="dots" aria-hidden="true">{% for i in range(total) %}<i class="{{ 'active' if i==number }}"></i>{% endfor %}</div>{% endif %}</div>
 <h1>{{ activity.label }} practice</h1>
 <p class="activity-summary">{% for line in activity.summary %}<span>{{ line }}</span>{% endfor %}</p>
@@ -14,6 +14,7 @@
 {% endif %}
 </div>
 <div class="toolbar">
+<div class="ai-status">Preset hints</div>
 <div class="grade" title="1 point first try unaided, 0.75 with a hint by the second try, 0.5 second try unaided or later with a hint. Every three hints cost 0.5 points.">
 <i data-lucide="trophy"></i>Score <strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong>
 <small>{{ hint_count }} {{ 'hint' if hint_count == 1 else 'hints' }} used</small>
@@ -59,6 +60,10 @@
 {% else %}
 <div class="row"><h2><span class="symbol layers"><i data-lucide="layers"></i></span>Current stack</h2><small>Top on right →</small></div>
 <div class="stack" aria-label="Current stack">{% for x in current %}<code>{{ x }}</code>{% else %}<span>Empty stack</span>{% endfor %}</div>
+{% if operands %}{% include "operands.html" %}{% endif %}
+{% if previous_operation %}
+<p class="mt-3 break-words">Last operation · {{ previous_operation }}. The first pop went on the {{ 'left' if activity.reverse else 'right' }}.</p>
+{% endif %}
 {% endif %}
 </section>
 <section class="glass prediction rounded-3xl min-w-0 p-5 lg:p-7">
@@ -66,13 +71,20 @@
 <b class="success">✓ &nbsp; CORRECT</b>
 <h2 class="big">{{ 'Lesson complete!' if last else 'Exercise complete!' }}</h2>
 <div class="result"><strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong><span>{{ full_credit }} full-credit · {{ guided_credit }} guided · {{ half_credit }} half-credit</span></div>
-{% if twin_active %}<p>{{ 'You solved the follow-up subtraction on the first try without a hint.' if twin_unaided else 'You completed the follow-up subtraction with a retry or a hint.' }}</p>{% endif %}
+{% if topic %}
+<p>{{ topics[topic] }} · {% if twin_active and not activity.conversion %}{{ 'You solved the follow-up subtraction on the first try without a hint.' if twin_unaided else 'You completed the follow-up subtraction with a retry or a hint.' }}{% else %}{{ 'Target step solved on the first try without a hint.' if twin_unaided else 'Target step completed with a hint or retry.' }}{% endif %}</p>
+{% if drill %}<p>{{ drill.independent }} of {{ drill.index + 1 }} target steps solved independently.</p>{% endif %}
+{% endif %}
 {% if activity.conversion %}
 <p>Converted expression <strong class="converted-expression">{{ current.output|join(' ') }}</strong></p>
 {% else %}
 <p>You finished with <strong>{{ current[0] }}</strong> on the stack.</p>
 {% endif %}
+{% if drill and drill.index < 2 %}
+<form method="post" action="{{ base }}/advance"><input type="hidden" name="cursor" value="{{ cursor }}"><button class="primary">Next drill problem →</button></form>
+{% else %}
 <form method="post" action="{{ base }}{{ '/retry' if custom else '/reset' if last else '/next' }}"><input type="hidden" name="cursor" value="{{ cursor }}"><button class="primary">{{ 'Practice again' if last or custom else 'Next exercise →' }}</button></form>
+{% endif %}
 {% else %}
 <h2 class="big"><span class="symbol spark"><i data-lucide="sparkles"></i></span>What comes next?</h2>
 {% if activity.conversion %}
@@ -98,7 +110,7 @@
 {% if reasoning_available %}
 <div class="col-span-full">
 <label for="reasoning">Why did you choose that? <span>(optional)</span></label>
-<input id="reasoning" name="reasoning" value="{{ reasoning }}" maxlength="{{ max_reasoning_length }}" autocomplete="off" aria-describedby="reasoning-note">
+<textarea id="reasoning" rows="2" name="reasoning" maxlength="{{ max_reasoning_length }}" autocomplete="off" aria-describedby="reasoning-note" placeholder="What were you thinking at this step?">{{ reasoning }}</textarea>
 <small id="reasoning-note">With “Help me decide,” Get a hint sends this note to the local model. Skip personal details.</small>
 </div>
 {% endif %}
@@ -110,15 +122,48 @@
 </div></form>
 {% endif %}
 {% if error %}<aside role="alert">{{ error }}</aside>{% elif hint %}<aside class="hint" role="status">{{ hint.text }}<small>{{ 'Selected by local AI' if hint.source == 'model' else 'Preset hint (fallback)' }}</small></aside>{% elif step and not complete %}<div class="ok">✓ Correct. Step {{ step }} complete.</div>{% endif %}
+{% if hint and hint.reason == 'unclear' %}
+<p class="mt-3">Can you say more? {{ 'Is the tricky part deciding what stays on the stack or where to write the output?' if activity.conversion else 'Is it which value pops first, where it goes, or the calculation?' }}</p>
+{% endif %}
 {% if twin_offer %}
 <form class="mt-4" method="post" action="{{ base }}/twin">
   <input type="hidden" name="cursor" value="{{ cursor }}">
-  <button class="help">Try a pop-order follow-up <code class="token">{{ twin_offer }}</code></button>
+  <button class="help">{{ 'Try a pop-order follow-up' if offer=='pop' else 'Practise ' ~ topics[offer]|lower }} <code class="token">{{ twin_offer }}</code></button>
   {% if not complete %}<small>This starts a new exercise.</small>{% endif %}
 </form>
 {% endif %}
 </section></div>
-<details class="scoring"><summary>How is my score calculated?</summary><p>Earn 1 point on the first try without a hint, or 0.75 points if you use a hint and solve the step by the second try. Earn 0.5 points on the second try without a hint, or on a later try with a hint. You can always finish a step. Every three hints deduct 0.5 points, with a minimum score of zero. Amber marks show steps with hints or retries.</p></details>
+<details id="report" {% if complete %}open{% endif %}>
+  <summary>Session report · {{ activity.label }}</summary>
+  <div class="report-body">
+    <div id="totals"></div>
+    <p id="progress-note"></p>
+    <p id="hint-summary"></p>
+    <div id="topics"></div>
+    <form id="drill-form" method="post" action="{{ base }}/drill" hidden>
+      <input type="hidden" name="cursor" value="{{ cursor }}">
+      <input type="hidden" name="topic">
+      <button class="help"></button>
+    </form>
+    <details class="export-panel">
+    <summary>Save or clear session data</summary>
+    <p id="storage-status">This report covers this mode in this tab. Downloads include expressions and activity across all modes.</p>
+    <label class="record-choice"><input type="checkbox" id="record-notes"> Record my next answers and hint notes in this tab for export</label>
+    <label class="learner-code">Optional tester code (e.g. T1, no names)
+      <input id="learner-code" maxlength="5" autocomplete="off" placeholder="T1" pattern="[A-Za-z][0-9]{1,4}">
+    </label>
+    <button class="help" type="button" id="download-report">Download session JSON</button>
+    <button class="help" type="button" id="download-csv">Download attempts CSV</button>
+    <button class="reset" type="button" id="clear-report">Clear session report</button>
+    </details>
+  </div>
+</details>
+<script type="application/json" id="practice-data">{{ dict(event=event, mode=mode, topics=topics, drilling=drill and (drill.index < 2 or not complete))|tojson }}</script>
+<details class="scoring">
+  <summary>How is my score calculated?</summary>
+  <p>The first try without help earns 1 point. A second try without help earns 0.5, and later unaided attempts earn 0. With a hint, you earn 0.75 by the second try or 0.5 after that.</p>
+  <p>Guided retries earn extra credit to encourage asking for help when you’re stuck. Every three hints used in an exercise deduct 0.5 points. Your score stays at or above zero. Amber marks show steps with hints or retries.</p>
+</details>
 {% if not activity.conversion %}
 <details><summary>How does {{ activity.label|lower }} work?</summary><p>Start empty. Push each number onto the right. For an operator, pop the {{ 'left' if activity.reverse else 'right' }} operand first, then the {{ 'right' if activity.reverse else 'left' }}. Apply the operator and push the result. A finished expression leaves one number.</p></details>
 {% endif %}

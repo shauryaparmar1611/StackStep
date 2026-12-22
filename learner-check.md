@@ -4,10 +4,12 @@ Run this short session with three or four beginners, one at a time. Set aside 10
 
 ## Moderator script
 
+Before starting, tell testers that the tab tracks attempts, expressions, scores and hints. Ask each person if they want to include typed answers and hint notes. If they agree, open **Session report** and **Save or clear session data**, enter a code such as T1, and enable **Record my next answers and hint notes**. After the session let them review the **Download attempts CSV** file before sharing. Clear the report and restart the lesson before changing testers.
+
 1. Say “Work through the first two expressions. Use any help on the page. Think aloud if you feel comfortable.”
 2. Start at `7 2 -`. Let the learner choose their own answers and decide when to request a hint. Record what they try at subtraction and what they do next.
-3. If **Try a pop-order follow-up** appears, have them finish the current step and offer that fresh problem. Record their first subtraction answer and whether they requested a hint on the follow-up. Otherwise, have them select **Next exercise** and work through `2 7 -`. Let them finish before asking follow-up questions.
-4. Ask “At the subtraction step, which value pops first? Where does that value go in the subtraction?” Then ask “How did you decide the sign of the result?”
+3. If StackStep offers a follow-up, have them finish the current step and offer that fresh problem. Record the actual expression, first subtraction answer and any hints on the follow-up. Otherwise, have them select **Next exercise** and work through `2 7 -`. Let them finish before asking follow-up questions.
+4. Ask “Thinking back to `7 2 -`, which value pops first? Where does that value go in the subtraction?” Then show the second expression again and ask “How did you decide the sign of this result?”
 
 ## Separate real-note sample
 
@@ -19,7 +21,7 @@ Record the activity, expression, highlighted token, prediction, note, and shown 
 
 Copy this table into `learner-notes.local.md` for private notes. Use anonymous IDs and record what happened. Leave a cell blank if the behavior was never observed.
 
-| ID | First answer for `7 2 -` | Hint count | Learner note and hint shown | First answer for `2 7 -` | Finished second exercise? | Explanation after practice |
+| ID | First answer for `7 2 -` | Hint count | Learner note and hint shown | Second expression and first answer | Finished second exercise? | Explanation after practice |
 | --- | --- | --- | --- | --- | --- | --- |
 | L1 | | | | | | |
 | L2 | | | | | | |
@@ -27,7 +29,7 @@ Copy this table into `learner-notes.local.md` for private notes. Use anonymous I
 | L4 | | | | | | |
 | L5 | | | | | | |
 
-For the moderator, the right operand pops first because it is on top. In `2 7 -`, that value is 7 and it goes to the right of the minus sign. Use this key after the learner answers. Report an informal session with the actual participant count, hint counts, completions, and any recurring confusion. Keep the raw notes private, and describe only observations you recorded.
+For the moderator, the right operand pops first because it is on top. In `2 7 -` that value is 7. In `4 11 -` it is 11. Use this key after the learner answers. Report an informal session with the actual participant count, hint counts, completions, and any recurring confusion. Keep the raw notes private, and describe only observations you recorded.
 
 ## Second Windows laptop
 

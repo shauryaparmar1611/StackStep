@@ -1,0 +1,29 @@
+<div class="operand-panel">
+  {% if not operands.unlocked %}
+  <div class="slots"><span>Left</span><b>{{ operands.op }}</b><span>Right</span></div>
+  <small>Try this step to unlock the operand replay.</small>
+  {% else %}
+  <button class="help" type="button" data-replay>Replay {{ activity.label }} pops</button>
+  <button class="help" type="button" data-compare aria-expanded="false">Compare with {{ 'Postfix' if activity.reverse else 'Prefix' }}</button>
+  <div class="comparisons" hidden>
+  {% for reverse in (activity.reverse, not activity.reverse) %}
+    <div class="operand-view" {% if loop.last %}hidden{% endif %}>
+      <strong>{{ 'Prefix ←' if reverse else 'Postfix →' }}</strong>
+      <div class="mini-expression">{{ (operands.op, operands.left, operands.right)|join(' ') if reverse else (operands.left, operands.right, operands.op)|join(' ') }}</div>
+      <small>Top on right →</small>
+      <div class="mini-stack">
+        {% for side in (('right','left') if reverse else ('left','right')) %}
+        <span data-pop="{{ side }}">{{ operands[side] }}</span>
+        {% endfor %}
+      </div>
+      <div class="slots">
+        <div>Left<span data-slot="left"></span></div>
+        <b>{{ operands.op }}</b>
+        <div>Right<span data-slot="right"></span></div>
+      </div>
+      <small>First pop → {{ 'left' if reverse else 'right' }}</small>
+    </div>
+  {% endfor %}
+  </div>
+  {% endif %}
+</div>

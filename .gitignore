@@ -6,4 +6,8 @@ __pycache__/
 .stackstep-model/
 node_modules/
 learner-notes.local.md
+StackStep-session*.json
+StackStep-session*.csv
+StackStep-feedback*.txt
+holdout_students.json
 *.gguf

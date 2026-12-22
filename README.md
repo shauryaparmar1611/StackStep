@@ -34,9 +34,23 @@ The sun or moon button beside Restart lesson switches between dark and light the
 
 **Why did you choose that?** is optional on subtraction and on conversion operator steps with a pending operator or parenthesis. With **Help me decide**, Get a hint sends up to 240 characters of explanation to the local model. For conversion, the model can identify confusion about precedence, ties, group boundaries, or the end of the output. Python checks whether the selected hint applies to that step. Flask keeps the note out of the session.
 
-When a live subtraction hint identifies a pop-order mistake, **Try a pop-order follow-up** appears immediately. You can finish the current exercise before choosing it. The fresh exercise reports whether you solved its subtraction step on your first try without a hint.
+After an incorrect binary step or at completion, use **Replay** or **Compare** to watch the top two values move into their operand positions. Comparisons show the current operation with its evaluated operands. Prefix pops left first and postfix pops right first. Reduced-motion mode shows the final positions immediately.
 
-Earn one point on the first try without a hint, or 0.75 points if you use a hint and solve the step by the second try. Earn 0.5 points on the second try without a hint, or on a later try with a hint. Every three hints deduct half a point, with a minimum score of zero. Three early guided steps with one hint each score 1.75/3. Three unaided second tries score 1.5/3. Amber marks show steps with retries or hints.
+The model status checks the configured local model list on page load and periodically while visible. A particular request can still time out or return an invalid choice. Check the label under each hint for its actual source. For vague notes, the app can ask for clarification while showing a preset.
+
+When a hint suggests a practice topic, take the offered follow-up or finish first. **Session report** counts checked attempts and first-try accuracy for the current mode. It shows related retries and AI suggestions separately. The highest combined count selects a three-problem drill, with AI suggestions breaking ties. These are practice recommendations, not verified diagnoses. Each drill checks the target step for hints and retries, including intermediate conversion steps.
+
+If the subtraction prediction matches the reversed calculation, StackStep gives a free reminder about the first pop and offers a follow-up with the opposite result sign. For example, after a reversal on `7 2 -`, the follow-up is `4 11 -`. Finish the current exercise first or take the follow-up immediately. A reversed result alone cannot establish why the learner made the mistake.
+
+Reports use session storage in this tab. Open **Save or clear session data** in the report. **Download session JSON** and **Download attempts CSV** include expressions, graded attempts, hint text and source, scores and target outcomes across modes. Use an optional tester code such as T1. To include future checked answers, conversion stack predictions and notes submitted with hints, enable recording before practising and keep it on for download. Turning it off omits those fields from the download. **Clear session report** removes the stored report across modes. Review the file before sharing it.
+
+| Correct attempt | Unaided | With a hint |
+| --- | ---: | ---: |
+| First | 1 | 0.75 |
+| Second | 0.5 | 0.75 |
+| Third or later | 0 | 0.5 |
+
+Guided retries deliberately earn extra credit to encourage students to ask for help when stuck. Every three hints in an exercise deduct 0.5 points, with a minimum score of zero. The report tracks independent success on follow-up steps separately.
 
 1. For 7 2 -, enter 7, then [7, 2]. Try [-5]. The minus sign and [7, 2] must stay put. Ask for a hint, then enter [5].
 2. Choose Next exercise. For `2 7 -`, enter 2, then [2, 7], then [-5]. The same two values have swapped places. Now 7 pops first and goes to the right of the minus sign.
@@ -178,6 +192,55 @@ Codex wrote and labeled the 16 comparison notes before either run. Each pair sha
 .\.venv\Scripts\python.exe evaluate_conversion_reasoning.py --model qwen2.5-1.5b-instruct-q4_k_m --check --output .stackstep-model/conversion-check.json
 ```
 
+## Informal learner check
+
+Three people with different levels of stack experience each completed two postfix exercises. All three later explained that in `7 2 -`, the top value `2` pops first and goes on the right of the minus sign.
+
+| Exercise | Correct on first subtraction attempt | Hints used | Finished |
+| --- | --- | --- | --- |
+| First, `7 2 -` | 1/3 | 3 | 3/3 |
+| Second, `4 11 -` twice and `3 8 -` once | 2/3 | 1 | 3/3 |
+
+Nobody requested a hint before answering the second subtraction. Of the two who initially answered `-5` on `7 2 -`, one solved `4 11 -` independently on the first try. The other answered `7`, used one hint and finished. This small [informal check](learner-check.md) shows why we ask for both an explanation and another prediction. The exercises differed and there was no control group, so the results cannot establish what caused the change.
+
+**Separate replay of two learner notes.** The session records gave expected hint categories but did not identify the hints actually shown or their source. We replayed both notes locally with the same prediction of `-5` and the default help setting. Qwen2.5-1.5B and the enhanced keyword rules each matched both labels (2/2). The preset matched 1/2. It chose operand placement for both, missing the question about pop order. The third participant supplied no note. These results are separate from the 42 synthetic cases below.
+
+## Current hint evaluation
+
+Run the following on two freshly started local model processes, restarting the model between commands. The first path gets the first request after startup. Each path then measures 20 warm selector calls with a monotonic clock. The comparison reuses development data. The new keyword baseline includes synonyms, simple negation handling and conversion rules.
+
+```powershell
+.\.venv\Scripts\python.exe run_eval.py --first standard --output .stackstep-model/standard.json
+.\.venv\Scripts\python.exe run_eval.py --first note --output .stackstep-model/note.json
+```
+
+| Synthetic set | Preset | Stronger keywords | StackStep selector |
+| --- | --- | --- | --- |
+| Subtraction | 6/18 | 17/18 | 17/18 |
+| Conversion | 8/16 | 13/16 | 14/16 |
+| Vague or unrelated messages | 0/8 | 4/8 | 7/8 |
+| All synthetic cases | 14/42 | 34/42 | 38/42 |
+
+**What does the optional 1.12 GB model add?** Qwen can interpret free-text explanations locally. On 34 specific notes it matched 31 intended hints, compared with 30 for stronger keyword rules. The largest difference came from recognizing unrelated questions. The keyword baseline is an evaluation tool. The app uses presets when the model is unavailable.
+
+The eight unclear cases repeat four phrases in two contexts. Both methods used the same Python check for “idk” and “I guessed”, accounting for four correct decisions each. Of the four remaining cases, Qwen declined to classify three and the keyword rules declined none. Qwen misread a football question as an output-placement question in conversion. The 7/8 figure combines Python and Qwen. These small, reused samples leave performance on new student phrasing open.
+
+The [standard-first run](evaluation-standard.json) and [note-first run](evaluation-note.json) include prompts, response labels, confusion counts, per-category matches, token counts and latency samples. The model and CPU configuration are in the [machine profile](local-model-profile.json). First calls took 3.82 seconds for standard and 2.82 seconds for notes after model readiness. In their respective first runs the warm medians were **509 ms** for standard hints and **393 ms** for notes, with p95 of 806 and 695 ms. (The note classifier generated a median of 2 tokens versus 11 for standard JSON replies. Prompt reuse also varied, so the timing gap cannot be attributed to one factor.)
+
+For the optional browser tests install Playwright in the development environment and set CHROMIUM_PATH to the Edge executable. Run browser_check.py for the original preset flow and browser_practice.py for replay, reports, downloads and drills. The latter also supports STACKSTEP_MODEL with a running local server.
+
+### Why the 1.12 GB download?
+
+I compared three local models with the same prompts and 42 synthetic cases on this laptop. Each ran in a fresh llama.cpp process on four CPU threads. Times below are the median of 20 warm selector calls per path in this comparison. Peak RAM is the model server's Windows peak working set.
+
+| Qwen2.5 Instruct | Download | Matched | Standard | With note | Peak RAM | Demo hints |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.5B Q4_K_M | 1.12 GB | 38/42 | 615 ms | 425 ms | 1.71 GiB | 3/3 |
+| 1.5B Q2_K | 753 MB | 26/42 | 379 ms | 593 ms | 0.84 GiB | 2/3 |
+| 0.5B Q4_K_M | 491 MB | 18/42 | 353 ms | 293 ms | 0.54 GiB | 1/3 |
+
+The smallest model chose arithmetic for every subtraction note. The 753 MB model chose output placement for every conversion note. The 1.5B Q4_K_M model preserved all three demo hints, so it remains the recommended download. All totals include the same four Python guard decisions. [Per-case results, demo checks and timing samples](model-comparison.json)
+
 ## Milestone 3 evaluation
 
 One CPU run per case on Windows with Qwen2.5-1.5B-Instruct Q4_K_M and llama.cpp b13549. See the [approved rubric](milestone3-review.md) and the [raw final outcomes](hint-evaluation.json).
@@ -204,7 +267,11 @@ Playwright is only for automated browser tests. The script starts its own tempor
 
 ## Editing the interface
 
-The ready-to-use CSS, JavaScript and DM Sans font are bundled in `static/`. To edit the design, change `frontend/style.css`, `frontend/ui.js` or the template. With Node.js installed, rebuild Tailwind CSS and the Framer Motion and Lucide bundle from the project directory.
+The Flask templates load compiled Tailwind CSS, bundled JavaScript, Lucide icons and DM Sans from `static/`. The vanilla JavaScript in `frontend/ui.js` imports `animate` and `hover` from `framer-motion/dom`, the DOM entry point of framer-motion 12.43.0. It runs without React.
+
+After setup, Edge reloaded the home page and all four modes with Wi-Fi disconnected, the browser cache disabled and external requests blocked. The preset flow passed at 1280 and 375 pixels, including real tile movement on desktop and reduced motion at phone width. To repeat the checks, run `browser_practice.py` as described above. Initial dependency installation and optional model downloads require internet access.
+
+To edit the design, change the frontend sources or templates. With Node.js installed, rebuild the local assets from the project directory.
 
 ```powershell
 npm.cmd ci
@@ -217,13 +284,13 @@ Restart StackStep after rebuilding so Flask serves the new asset versions.
 
 A clean Windows copy with Python 3.14.2 and no existing virtual environment passed all 28 tests through `Start.cmd`. Edge completed a Postfix exercise. A second run used the previously downloaded llama.cpp archive and Qwen weights provisioned in the clean copy. Edge showed a local AI hint, switched to the preset hint after the model stopped, and accepted the correct retry. Port 5050 was used because port 5000 was occupied.
 
-The [learner-check guide](learner-check.md) describes a short observation session for beginners. A scripted walkthrough verified both subtraction examples. Human learner observations are pending.
+A scripted walkthrough verified both subtraction examples. The [informal learner check](#informal-learner-check) records three subsequent sessions.
 
 The student specified the learning flow, first two examples, stack convention and scope. ChatGPT generated the simulator, Flask app, interface, tests, launcher and documentation, chose the third example and ran the tests. All 12 Python tests passed in the Linux workspace. Automated Chromium runs at 1280 and 375 pixels completed all exercises, hint, retry and reset. The student reported running `Start.cmd` on Windows, passing all 12 tests and starting Flask on port 5000.
 
 Codex reproduced the scroll jump on Windows and updated the lesson page to restore the scroll position after an answer or hint. All 12 Python tests passed again. Playwright ran the full lesson and reset in headless Microsoft Edge at 1280 and 375 pixels wide, verifying scroll position after Enter, Check answer, Get a hint and a correct retry.
 
-The student approved the hint bank, ten evaluation cases and scoring rules in [the Milestone 3 review](milestone3-review.md). Codex implemented the model call, menu, ID validation, fallback, tests and evaluation runner. The comparison scores hint relevance and answer disclosure on synthetic cases. No learner outcomes were measured.
+The student approved the hint bank, ten evaluation cases and scoring rules in [the Milestone 3 review](milestone3-review.md). Codex implemented the model call, menu, ID validation, fallback, tests and evaluation runner. That milestone measured hint relevance and answer disclosure on synthetic cases.
 
 The student requested four labeled tabs, two-line explanations and a choice of predefined or custom exercises in each tab. Codex added and tested Prefix and custom solving first, then added the two conversion activities and checked custom input and tab navigation in Edge at 1280 and 375 pixels wide. All 22 Python tests passed.
 

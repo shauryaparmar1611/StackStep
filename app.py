@@ -1,4 +1,6 @@
 import os
+import json
+from http.client import HTTPConnection, HTTPException
 import re
 import secrets
 from dataclasses import replace
@@ -10,6 +12,8 @@ from flask import Flask, abort, redirect, render_template, request, session, url
 from activities import ACTIVITIES, MAX_EXPRESSION_LENGTH
 from conversion import PRECEDENCE, ConversionState
 from hints import HELP_CHOICES, MAX_REASONING_LENGTH, conversion_hint_context, hint_context, select_hint
+from simulator import OPS
+from practice import TOPICS, exercises, practice_topic, target_step
 
 app = Flask(__name__)
 app.config.update(SECRET_KEY=secrets.token_bytes(32), MAX_CONTENT_LENGTH=4096,
@@ -53,12 +57,31 @@ def home():
     return render_template("home.html", activities=ACTIVITIES)
 
 
+@app.get("/model-status")
+def model_status():
+    model = app.config["HINT_MODEL"]
+    if not model:
+        return {"ready": False}
+    connection = HTTPConnection("127.0.0.1", 8080, timeout=1)
+    try:
+        connection.request("GET", "/v1/models")
+        response = connection.getresponse()
+        if response.status == 200:
+            models = json.loads(response.read(65536))["data"]
+            return {"ready": any(item["id"] == model for item in models)}
+    except (HTTPException, OSError, ValueError, KeyError, TypeError):
+        pass
+    finally:
+        connection.close()
+    return {"ready": False}
+
+
 @app.get("/<mode>")
 @app.post("/<action>", defaults={"mode": "postfix"})
 @app.post("/<mode>/<action>")
 def lesson(mode, action=None):
     if mode not in ACTIVITIES or action not in (None, "check", "hint", "next", "reset",
-                                               "custom", "example", "retry", "twin"):
+                                               "custom", "example", "retry", "twin", "drill", "advance"):
         abort(404)
     activity = ACTIVITIES[mode]
     base = "" if mode == "postfix" else f"/{mode}"
@@ -72,10 +95,13 @@ def lesson(mode, action=None):
     repeated_misses_key = f"{prefix}repeated_misses"
     twin_offer_key, twin_active_key = f"{prefix}twin_offer", f"{prefix}twin_active"
     score_keys = (misses_key, hints_key, hinted_steps_key, repeated_misses_key, twin_offer_key)
+    drill_key = f"{prefix}drill"
+    event_key = f"{prefix}event"
+    event = session.pop(event_key, None) if request.method == "GET" else None
     custom_error = custom_input = ""
 
     if action == "reset":
-        for key in (number_key, step_key, custom_key, revision_key, twin_active_key, *score_keys):
+        for key in (number_key, step_key, custom_key, revision_key, twin_active_key, drill_key, *score_keys):
             session.pop(key, None)
         return redirect(practice_url, 303)
     if action == "custom":
@@ -90,6 +116,7 @@ def lesson(mode, action=None):
             session[step_key] = 0
             session[revision_key] = secrets.token_hex(8)
             session.pop(twin_active_key, None)
+            session.pop(drill_key, None)
             return redirect(practice_url, 303)
     if action == "example":
         chosen = request.form.get("example", type=int)
@@ -101,6 +128,7 @@ def lesson(mode, action=None):
             session.pop(custom_key, None)
             session.pop(revision_key, None)
             session.pop(twin_active_key, None)
+            session.pop(drill_key, None)
             return redirect(practice_url, 303)
         custom_error = "Choose an example from the list."
 
@@ -124,24 +152,50 @@ def lesson(mode, action=None):
         token in PRECEDENCE and bool(current.operators) if activity.conversion else token == "-"
     )
     hint = None
+    drill = session.get(drill_key)
+    active = session.get(twin_active_key)
+    topic = drill["topic"] if drill else active
+
+    def offer_follow_up(suggestion):
+        result = history[step][-1] if token == "-" and not activity.conversion else None
+        problems = exercises(suggestion, activity, expression, source_result=result)
+        if problems:
+            session[twin_offer_key] = {"topic": suggestion, "expression": problems[0], "step": step}
+
+    def start_exercise(problem):
+        for key in score_keys:
+            session.pop(key, None)
+        session[custom_key] = problem
+        session[step_key] = 0
+        session[revision_key] = secrets.token_hex(8)
+        return redirect(practice_url, 303)
+
     help_choice = request.form.get("help_choice", "decide")
     if help_choice not in HELP_CHOICES:
         help_choice = "decide"
 
-    if action in ("check", "hint", "next", "retry", "twin"):
+    if action in ("check", "hint", "next", "retry", "twin", "drill", "advance"):
         if request.form.get("cursor") != cursor:
             error = "The lesson changed. Check the current step and try again."
-        elif action == "twin":
-            twin = session.get(twin_offer_key)
-            if twin and not activity.conversion:
-                for key in score_keys:
-                    session.pop(key, None)
-                session[custom_key] = twin
-                session[step_key] = 0
-                session[revision_key] = secrets.token_hex(8)
-                session[twin_active_key] = True
-                return redirect(practice_url, 303)
-            error = "There is no follow-up problem for this step."
+        elif action in ("twin", "drill"):
+            offer = session.get(twin_offer_key)
+            selected = offer and offer["topic"] if action == "twin" else request.form.get("topic")
+            problems = exercises(selected, activity, expression)
+            if problems:
+                if action == "drill":
+                    session[drill_key] = dict(topic=selected, problems=problems, index=0, independent=0)
+                    session.pop(twin_active_key, None)
+                else:
+                    session[twin_active_key] = selected
+                    session.pop(drill_key, None)
+                return start_exercise(offer["expression"] if action == "twin" else problems[0])
+            error = "Choose an available practice topic."
+        elif action == "advance":
+            if drill and complete and drill["index"] < 2:
+                drill["index"] += 1
+                session[drill_key] = drill
+                return start_exercise(drill["problems"][drill["index"]])
+            error = "Finish this problem first."
         elif action in ("next", "retry"):
             if complete and action == "next" and not last and not custom:
                 for key in score_keys:
@@ -149,6 +203,8 @@ def lesson(mode, action=None):
                 session[number_key] = number + 1
                 session[step_key] = 0
             elif complete and action == "retry" and custom:
+                session.pop(drill_key, None)
+                session.pop(twin_active_key, None)
                 for key in score_keys:
                     session.pop(key, None)
                 session[step_key] = 0
@@ -166,7 +222,16 @@ def lesson(mode, action=None):
                 guess = None
                 if action == "check":
                     error = str(exc)
-            if action == "hint":
+            if not error:
+                event = dict(id=secrets.token_hex(8), mode=mode, expression=expression, step=step + 1,
+                             cursor=cursor, hints_before=session.get(hints_key, 0),
+                             hinted_this_step=step in session.get(hinted_steps_key, []),
+                             token=token or "End", action=action,
+                             correct=None if action == "hint" else guess == history[step],
+                             first=step not in session.get(misses_key, []),
+                             practice="drill" if drill else "follow-up" if active else "exercise",
+                             target=topic, focus=bool(topic and step == target_step(topic)))
+            if action == "hint" or (not error and guess != history[step]):
                 if activity.conversion:
                     observation_guess = guess if guess != ConversionState() else None
                     context = conversion_hint_context(token, current, observation_guess, history[step],
@@ -175,10 +240,14 @@ def lesson(mode, action=None):
                     context = hint_context(tokens, token_index, current, guess, history[step],
                                            help_choice, prefix=activity.reverse, custom=bool(custom))
                 context = replace(context, reasoning=reasoning)
+            if action == "hint":
                 hint = select_hint(context, model=app.config["HINT_MODEL"])
-                if hint.source == "model" and hint.hint_id == "pop_top" and guess != history[step]:
-                    twins = ("- 9 4", "- 4 9") if activity.reverse else ("9 4 -", "4 9 -")
-                    session[twin_offer_key] = twins[1] if " ".join(tokens) == twins[0] else twins[0]
+                suggestion = practice_topic(context, hint)
+                inferred = hint.source == "model" and bool(context.reasoning_hints)
+                event.update(source=hint.source, reason=hint.reason, hint=hint.hint_id,
+                             suggestion=suggestion, inferred=inferred, text=hint.text)
+                if suggestion and not drill and guess != history[step] and (inferred or guess is not None):
+                    offer_follow_up(suggestion)
                 session[hints_key] = session.get(hints_key, 0) + 1
                 hinted_steps = session.get(hinted_steps_key, [])
                 if step not in hinted_steps:
@@ -186,9 +255,21 @@ def lesson(mode, action=None):
                 app.logger.info("Hint source=%s id=%s reason=%s",
                                 hint.source, hint.hint_id, hint.reason)
             elif guess == history[step]:
+                if topic and step == target_step(topic):
+                    independent = step not in session.get(misses_key, []) and step not in session.get(hinted_steps_key, [])
+                    event["independent"] = independent
+                    if drill and independent:
+                        drill["independent"] += 1
+                        session[drill_key] = drill
+                session[event_key] = event
                 session[step_key] = step + 1
                 return redirect(practice_url, 303)
             elif not error:
+                event["suggestion"] = practice_topic(context)
+                event["observation"] = context.observation
+                previous_offer = session.get(twin_offer_key, {})
+                if context.observation == "operands_reversed" and not drill and previous_offer.get("step") != step:
+                    offer_follow_up("placement")
                 misses = session.get(misses_key, [])
                 if step not in misses:
                     session[misses_key] = [*misses, step]
@@ -198,6 +279,9 @@ def lesson(mode, action=None):
                         session[repeated_misses_key] = [*repeated_misses, step]
                 error = ("Try again. Your output and operator stack are unchanged."
                          if activity.conversion else "Try again. Your stack is unchanged.")
+                if context.observation == "operands_reversed":
+                    side = "left" if activity.reverse else "right"
+                    error += f" Check the order. The first pop goes on the {side} of the minus sign."
 
     retried = set(session.get(misses_key, []))
     hinted = set(session.get(hinted_steps_key, []))
@@ -209,7 +293,27 @@ def lesson(mode, action=None):
     hint_count = session.get(hints_key, 0)
     penalty = (hint_count // 3) * 0.5
     score = max(0, full_credit + guided_credit * 0.75 + half_credit * 0.5 - penalty)
-    return render_template("lesson.html", tokens=tokens, current=current, step=step,
+    operands = None
+    previous_operation = None
+    if not activity.conversion:
+        if step:
+            previous_op = tokens[-step] if activity.reverse else tokens[step-1]
+            if previous_op in OPS:
+                first, second = reversed(history[step-2][-2:])
+                left, right = (first, second) if activity.reverse else (second, first)
+                previous_operation = f"{left} {previous_op} {right} = {current[-1]}"
+        index = step - 1 if complete else step
+        op = tokens[-1-index] if activity.reverse else tokens[index]
+        if op in OPS:
+            left, right = history[index-1][-2:]
+            if activity.reverse:
+                left, right = right, left
+            operands = dict(left=left, right=right, op=op, unlocked=complete or step in retried)
+    offer = session.get(twin_offer_key)
+    if event and complete:
+        event.update(score=score, possible=len(history), completed=True)
+    return render_template("lesson.html", tokens=tokens, current=current, step=step, operands=operands,
+                           previous_operation=previous_operation,
                            full_credit=full_credit, guided_credit=guided_credit,
                            half_credit=half_credit, score=score,
                            assisted_steps=retried | hinted, hint_count=hint_count,
@@ -224,9 +328,10 @@ def lesson(mode, action=None):
                            help_choice=help_choice, help_choices=HELP_CHOICES,
                            reasoning=reasoning, reasoning_available=reasoning_available,
                            max_reasoning_length=MAX_REASONING_LENGTH,
-                           twin_offer=session.get(twin_offer_key),
+                           twin_offer=offer and offer["expression"], offer=offer and offer["topic"],
+                           event=event, topics=TOPICS, drill=drill, topic=topic,
                            twin_active=session.get(twin_active_key, False),
-                           twin_unaided=(step - 1) not in (retried | hinted))
+                           twin_unaided=topic and target_step(topic) not in (retried | hinted))
 
 
 @app.after_request
