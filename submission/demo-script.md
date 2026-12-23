@@ -1,42 +1,40 @@
-# StackStep · Voiceover
+# StackStep demo voiceover
 
-The silent cut runs 2 minutes 45 seconds. Read the paragraphs only. Pause briefly between sections.
+The existing silent cut runs 2:45. Read only the paragraphs aloud. The headings identify what is on screen.
 
 ### 0:00–0:18 · Home and Postfix
 
-Seven minus two is five. Swap the numbers, and you get negative five. In postfix notation, the minus sign comes last. I built StackStep to help students see which number goes where, one step at a time.
+Seven minus two is five. Swap the operands and you get negative five. I built StackStep to help students see which number goes where. From the home page, you can solve postfix and prefix expressions or practice converting from infix.
 
 ### 0:18–0:42 · Wrong prediction and operand replay
 
-I push seven, then two, and enter negative five. StackStep catches the mistake and keeps my stack in place. Watch the first pop in each animation. In postfix, two comes off first and goes on the right. In prefix, seven comes off first and goes on the left. Both give us seven minus two.
+I push seven, then two. At the minus sign, I enter negative five. StackStep flags the mistake and keeps my stack in place. Watch the first pop. In postfix, two comes off first and goes on the right. In prefix, seven comes off first and goes on the left. Both mean seven minus two.
 
 ### 0:42–1:12 · Two live Qwen hints
 
-Now I keep the wrong answer and change only my explanation. First, I say I used the top tile as my starting amount. Qwen picks a hint about which side of the minus sign that number belongs on.
+I keep the wrong answer and change my explanation. First I say I used the top tile as my starting number. Qwen picks a hint about which side of the minus sign that number belongs on.
 
-This time, I say I can never tell which number comes off first. Qwen points me to the top of the stack. Both hints came from the model running on this laptop.
+Then I say I’m unsure which number comes off first. Qwen points me to the top of the stack. Both hints come from the model running on this laptop.
 
-### 1:12–1:22 · Side-by-side comparison
+### 1:12–1:22 · Side-by-side hints
 
-You can see the difference here. One student needs help placing the number. The other needs help choosing which number to take.
+Same wrong answer, two different reasons. One hint helps me place the number after popping it. The other helps me choose which number to pop.
 
 ### 1:22–1:49 · Follow-up and session report
 
-Can I apply that rule to a new problem? I push four, then eleven. Eleven comes off first, so it goes on the right. Four minus eleven is negative seven.
-
-I got that step right on the first try without a hint. My session report shows where I struggled and offers three more problems for practice.
+Now I try a fresh problem. Four goes on the stack, then eleven. Eleven pops first and goes on the right, so four minus eleven is negative seven. I get the target step right on my first try without help. The session report tracks that attempt and offers a three-problem drill.
 
 ### 1:49–2:12 · Custom conversion
 
-I can also practise conversions with my own expressions. Here I enter A times B plus C. When I reach the plus sign, I try stacking it on top of multiplication. I explain why, and the local model picks a hint about operator precedence. I still have to decide what to move into the output.
+Here I enter A times B plus C and convert it to postfix. I try to push plus on top of multiplication. My explanation tells Qwen I’m asking which operator takes priority. Its hint sends me back to the precedence rule, and I decide what to move into the output.
 
 ### 2:12–2:25 · Preset fallback
 
-Python checks every answer. Qwen can only select from approved hints. I’ve stopped the model now. When I ask for help, StackStep switches to a preset and I can keep practising.
+Python grades every step. Qwen picks from approved hints. When I stop the model, StackStep switches to preset hints. The preset-only testing ZIP also worked on a second device.
 
 ### 2:25–2:39 · Evaluation
 
-Qwen edged out keywords by one conversion case and tied on subtraction. The biggest difference? We tested two unrelated questions in two contexts each. Qwen flagged three of those four cases. Keyword rules flagged none.
+Qwen tied keyword rules on subtraction and led by one case on conversion. In a separate check, three learners finished both exercises. Two solved the second problem on their first try without help.
 
 ### 2:39–2:45 · Closing
 

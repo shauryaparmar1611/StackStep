@@ -1,6 +1,8 @@
 # StackStep · Expression practice
 
-A local tutor for students learning stacks and expression notation. Solve postfix and prefix expressions step by step, or convert infix to postfix or prefix. A local AI model can choose an approved hint for predefined and custom expressions in every tab.
+A local tutor for stack-based expression practice. Predict each step in Postfix, Prefix, Infix to Postfix, or Infix to Prefix. All four modes support division and custom expressions. Python grades each step, and optional local Qwen selects approved hints.
+
+[Demo script](submission/demo-script.md) · [Learner check](#informal-learner-check) · [Hint evaluation](#current-hint-evaluation)
 
 ## Windows quick start
 
@@ -11,6 +13,8 @@ You need Python 3.12 or newer with the Windows `py` launcher. The first launch n
 3. Open [StackStep on localhost](http://127.0.0.1:5000) and select **Postfix**. For `7 2 -`, submit `7`, then `7 2`, then try `-5`. Select **Get a hint** to see **Preset hint (fallback)**, then submit `5` to finish.
 
 Keep the launcher window open while practicing. Press Ctrl+C to stop it. If port 5000 is busy, set `$env:STACKSTEP_PORT = '5050'` in PowerShell, run `.\Start.cmd`, and use the displayed address.
+
+The project author confirmed that StackStep worked on a second device using the preset-only testing ZIP.
 
 Alternatively, open PowerShell inside the project folder and run these commands with Python 3.12 or newer.
 

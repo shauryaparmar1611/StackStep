@@ -28,6 +28,8 @@ I replayed the two typed explanations locally after the sessions. Both accompani
 
 ## What we verified
 
+I confirmed that StackStep worked on a second device using the preset-only testing ZIP.
+
 Ten simulated division walkthroughs passed across all four modes. They cover reversed operands, exact fractions, division by zero and `*` / `/` precedence ties. The scripts tested preset behavior through the same routes the app uses. The three learner sessions are reported separately.
 
 On 17 scripted cases, the preset and Qwen each selected 17 relevant hints with zero tracked answers revealed. To test whether a learner's explanation could change the hint, I kept the incorrect prediction fixed and varied the explanation. The video shows two notes on the same wrong answer for postfix subtraction. One asks which value comes off first. The other describes using the top tile as the starting amount.
