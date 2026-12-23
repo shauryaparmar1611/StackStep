@@ -32,7 +32,7 @@ StackStep opens to a home page with links to all four practice modes. Choose a m
 
 The sun or moon button beside Restart lesson switches between dark and light themes. The browser saves this choice locally. Reduced motion settings disable the moving background and spring effects.
 
-**Why did you choose that?** is optional on subtraction and on conversion operator steps with a pending operator or parenthesis. With **Help me decide**, Get a hint sends up to 240 characters of explanation to the local model. For conversion, the model can identify confusion about precedence, ties, group boundaries, or the end of the output. Python checks whether the selected hint applies to that step. Flask keeps the note out of the session.
+**Why did you choose that?** is optional on subtraction, division, and conversion operator steps with a pending operator or parenthesis. With **Help me decide**, Get a hint sends up to 240 characters of explanation to the local model. For conversion, the model can identify confusion about precedence, ties, group boundaries, or the end of the output. Python checks whether the selected hint applies to that step. Flask keeps the note out of the session.
 
 After an incorrect binary step or at completion, use **Replay** or **Compare** to watch the top two values move into their operand positions. Comparisons show the current operation with its evaluated operands. Prefix pops left first and postfix pops right first. Reduced-motion mode shows the final positions immediately.
 
@@ -40,7 +40,7 @@ The model status checks the configured local model list on page load and periodi
 
 When a hint suggests a practice topic, take the offered follow-up or finish first. **Session report** counts checked attempts and first-try accuracy for the current mode. It shows related retries and AI suggestions separately. The highest combined count selects a three-problem drill, with AI suggestions breaking ties. These are practice recommendations, not verified diagnoses. Each drill checks the target step for hints and retries, including intermediate conversion steps.
 
-If the subtraction prediction matches the reversed calculation, StackStep gives a free reminder about the first pop and offers a follow-up with the opposite result sign. For example, after a reversal on `7 2 -`, the follow-up is `4 11 -`. Finish the current exercise first or take the follow-up immediately. A reversed result alone cannot establish why the learner made the mistake.
+If a subtraction or division prediction matches the reversed calculation, StackStep gives a free reminder about the first pop and offers a follow-up with the same operator. After a reversal on `7 2 -`, for example, the follow-up is `4 11 -`. A division follow-up can switch from a quotient above one to a quotient below one. Finish the current exercise first or take the follow-up immediately. A reversed result alone cannot establish why the learner made the mistake.
 
 Reports use session storage in this tab. Open **Save or clear session data** in the report. **Download session JSON** and **Download attempts CSV** include expressions, graded attempts, hint text and source, scores and target outcomes across modes. Use an optional tester code such as T1. To include future checked answers, conversion stack predictions and notes submitted with hints, enable recording before practising and keep it on for download. Turning it off omits those fields from the download. **Clear session report** removes the stored report across modes. Review the file before sharing it.
 
@@ -65,7 +65,7 @@ Use the tabs at the top to switch activities. **Choose an example or enter your 
 | Infix to Postfix | `A + B * C` | The output and operator stack, reading left to right. Complete the final **End** step to get `A B C * +`. |
 | Infix to Prefix | `A + B * C` | The output and operator stack, reading right to left. Add emitted tokens to the front. Complete the final **End** step to get `+ A * B C`. |
 
-Solving supports space-separated signed integers and `+`, `-`, `*`. Conversion also supports names such as `total` and parentheses. A sign on a number must touch the digits, as in `-2`. Infix spacing is optional, and operators at the same precedence group from the left.
+Solving supports space-separated signed integers and `+`, `-`, `*`, `/`. Division keeps results exact. Enter a fraction such as `1/3` or an equivalent terminating decimal such as `0.25` for `1/4`. Solving rejects division by zero. Conversion also supports names such as `total` and parentheses, and only checks expression structure. A sign on a number must touch the digits, as in `-2`. Infix spacing is optional. Multiplication and division share precedence and group from the left, so `24 / 3 * 2` converts to `24 3 / 2 *` or `* / 24 3 2`.
 
 ## How it works
 
@@ -204,6 +204,25 @@ Three people with different levels of stack experience each completed two postfi
 Nobody requested a hint before answering the second subtraction. Of the two who initially answered `-5` on `7 2 -`, one solved `4 11 -` independently on the first try. The other answered `7`, used one hint and finished. This small [informal check](learner-check.md) shows why we ask for both an explanation and another prediction. The exercises differed and there was no control group, so the results cannot establish what caused the change.
 
 **Separate replay of two learner notes.** The session records gave expected hint categories but did not identify the hints actually shown or their source. We replayed both notes locally with the same prediction of `-5` and the default help setting. Qwen2.5-1.5B and the enhanced keyword rules each matched both labels (2/2). The preset matched 1/2. It chose operand placement for both, missing the question about pop order. The third participant supplied no note. These results are separate from the 42 synthetic cases below.
+
+## Simulated division walkthroughs
+
+Ten scripted cases exercise the same Flask routes a learner uses, with the local model disabled to check preset behavior. Each case starts with a fresh session. These are authored test scenarios and are separate from the three informal learner sessions and the synthetic hint-selection benchmark.
+
+| Case | Mode and expression | Scripted mistake | Verified outcome |
+| --- | --- | --- | --- |
+| S01 | Postfix `8 2 /` | Entered `0.25` | Right-side first-pop hint, then accepted `4` |
+| S02 | Prefix `/ 8 2` | Entered `1/4` | Left-side first-pop hint, then accepted `4` |
+| S03 | Postfix `1 3 /` | Rounded to `0.33` | Division procedure hint, then accepted exact `1/3` |
+| S04 | Prefix `/ -7 2` | Entered `-2/7` | Left-side first-pop hint, then accepted `-3.5` |
+| S05 | Postfix `0 8 /` | Entered `1/0` | Denominator error, then accepted `0` |
+| S06 | Prefix `/ 8 - 2 2` | Submitted a zero-divisor expression | Rejected it before starting the exercise |
+| S07 | Infix to Postfix `A/B*C` | Kept `/` on the stack at the tie | Equal-precedence hint, then reached `A B / C *` |
+| S08 | Infix to Prefix `A/B*C` | Popped `*` at the tie | Equal-precedence hint, then reached `* / A B C` |
+| S09 | Infix to Postfix `A/B/C` | Kept both divisions on the stack at the tie | Equal-precedence hint, then reached `A B / C /` |
+| S10 | Infix to Prefix `A/B/C` | Popped the first scanned division at the tie | Equal-precedence hint, then reached `/ / A B C` |
+
+All ten cases passed. Nine completed the exercise after the scripted retry. The zero-divisor expression was rejected as expected. Run both walkthrough tests with `python -m unittest test_practice.PracticeTests.test_simulated_division_solving_walkthroughs test_practice.PracticeTests.test_simulated_division_conversion_walkthroughs`.
 
 ## Current hint evaluation
 

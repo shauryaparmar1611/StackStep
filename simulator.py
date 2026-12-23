@@ -1,8 +1,11 @@
 """Trace space-separated stack expressions, with the stack top on the right."""
 import operator
 import re
+from fractions import Fraction
 
-OPS = {"+": operator.add, "-": operator.sub, "*": operator.mul}
+OPS = {"+": operator.add, "-": operator.sub, "*": operator.mul,
+       "/": lambda left, right: Fraction(left) / right}
+ORDER_SENSITIVE = {"-", "/"}
 
 
 def trace(expression, *, prefix=False):
@@ -17,6 +20,8 @@ def trace(expression, *, prefix=False):
                 raise ValueError(f"Token {index + 1} needs two operands")
             first, second = stack.pop(), stack.pop()
             left, right = (first, second) if prefix else (second, first)
+            if token == "/" and right == 0:
+                raise ValueError(f"Token {index + 1}: division by zero is undefined.")
             stack.append(OPS[token](left, right))
         elif re.fullmatch(r"[+-]?[0-9]+", token):
             stack.append(int(token))

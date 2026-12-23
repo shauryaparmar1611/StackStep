@@ -8,6 +8,7 @@ from contextvars import ContextVar
 
 from conversion import PRECEDENCE, conversion_hint_id
 from hint_examples import prompt_examples
+from simulator import OPS, ORDER_SENSITIVE
 
 
 HELP_CHOICES = {
@@ -33,6 +34,10 @@ HINTS = {
     "prefix_subtract": "Which value comes off the stack first when you read from the right? Place it on the left of the minus sign before you calculate.",
     "pop_top": "The top of this stack is on the right. Which value comes off first if you remove one from that end?",
     "subtract_calculation": "Check the signed difference after placing both operands. What happens if the value being subtracted is larger than the starting value?",
+    "divide": "Pop twice. Divide the second value popped by the first, then push the quotient.",
+    "division_order": "In postfix division, the first value you pop is the divisor. Put it on the right of the slash. Which value was on top?",
+    "prefix_division_order": "In prefix division, the first value you pop is the dividend. Put it on the left of the slash. Which value was on top?",
+    "division_calculation": "After placing both operands, write the left operand over the right as a fraction. Can you simplify it?",
     "push_prompt": "Which values are already on the stack? Think about where the new operand goes relative to them.",
     "conversion_finish": "Move the remaining operators from the top of the stack to the output, one at a time.",
     "conversion_prefix_operator": "Move operators with higher precedence to the front of the output, up to a parenthesis. Leave ties on the stack and push the current operator.",
@@ -54,7 +59,7 @@ HINTS = {
     "conversion_emit_left": "When an operator is ready to leave the stack, it joins the left end of the prefix output. Which end are you adding it to?",
 }
 
-OPERATOR_HINTS = {"-": "subtract", "+": "add", "*": "multiply"}
+OPERATOR_HINTS = {"-": "subtract", "+": "add", "*": "multiply", "/": "divide"}
 MISTAKE_HINTS = {
     "operands_reversed": "order",
     "valid_negative_prediction": "sign",
@@ -80,12 +85,18 @@ class HintContext:
         return self.tokens[self.step]
 
     @property
+    def order_hint(self):
+        if self.token == "/":
+            return "prefix_division_order" if self.prefix else "division_order"
+        return "prefix_order" if self.prefix else "order"
+
+    @property
     def reasoning_hints(self):
-        if self.reasoning and self.token == "-" and self.help_choice == "decide":
+        if self.reasoning and self.token in ORDER_SENSITIVE and self.help_choice == "decide":
             return {
                 "A": "pop_top",
-                "B": "prefix_order" if self.prefix else "order",
-                "C": "subtract_calculation",
+                "B": self.order_hint,
+                "C": "division_calculation" if self.token == "/" else "subtract_calculation",
             }
         return {}
 
@@ -109,6 +120,8 @@ class HintContext:
             choices.append(menu_hint(self, "keep"))
         if self.help_choice == "decide":
             if self.observation == "operands_reversed":
+                if self.token == "/":
+                    return (self.order_hint,)
                 alternate = "prefix_subtract" if self.prefix else "order"
                 return (choices[0], alternate)
             if self.observation == "valid_negative_prediction":
@@ -187,9 +200,12 @@ def prediction_status(guess, expected):
 def hint_context(tokens, step, stack, guess, expected, help_choice, *, prefix=False, custom=False):
     token = tokens[step]
     observation = "unknown"
-    if token == "-" and guess == stack[:-2] + [
-        stack[-2] - stack[-1] if prefix else stack[-1] - stack[-2]
-    ] and guess != expected:
+    reversed_prediction = False
+    if token in ORDER_SENSITIVE and len(stack) >= 2 and guess is not None and guess != expected:
+        left, right = stack[-2:] if prefix else stack[-2:][::-1]
+        if token != "/" or right != 0:
+            reversed_prediction = guess == stack[:-2] + [OPS[token](left, right)]
+    if reversed_prediction:
         observation = "operands_reversed"
     elif token == "-" and guess == expected and expected[-1] < 0:
         observation = "valid_negative_prediction"
@@ -284,6 +300,8 @@ def conversion_hint_context(token, current, guess, expected, help_choice, *, pre
 
 
 def fixed_hint(context):
+    if context.prefix and context.token == "/":
+        return context.order_hint
     if context.prefix and context.token in OPERATOR_HINTS:
         return "prefix_order" if context.token == "-" else "prefix_operation"
     return OPERATOR_HINTS.get(context.token, "push")
@@ -295,7 +313,7 @@ def menu_hint(context, choice=None):
     return fixed_hint(context)
 
 
-def reasoning_prompt(note):
+def reasoning_prompt(note, token="-"):
     instructions = """A student has made a mistake in a stack-based subtraction exercise.
 Choose which part the student needs help with, using the words in the note.
 A: Finding which end of the stack to remove a value from.
@@ -312,6 +330,14 @@ If they already wrote the subtraction and describe a mistake with the result, ch
 'I removed the rightmost item first and wrote it second.' B
 'My terms are in the right order, but I made the result positive.' C
 Reply with only A, B, or C."""
+    if token == "/":
+        instructions = """A student needs help with stack-based division. Classify only their stated difficulty.
+A: Which value comes off the stack first.
+B: Where a popped value goes, including mixing up dividend and divisor.
+C: Computing the quotient after the two operands are placed, including sign or fraction mistakes.
+If they ask which tile comes out first, choose A. If they use the first value as the wrong operand, choose B.
+If they placed both values and ask how to calculate, choose C. For vague or unrelated notes choose U.
+Reply with only A, B, C, or U."""
     return [
         {"role": "system", "content": instructions},
         {"role": "user", "content": "Student note: " + json.dumps(note)},
@@ -320,7 +346,7 @@ Reply with only A, B, or C."""
 
 def request_hint(context, model, port, timeout):
     if context.reasoning_hints:
-        messages = (reasoning_prompt(context.reasoning) if isinstance(context, HintContext)
+        messages = (reasoning_prompt(context.reasoning, context.token) if isinstance(context, HintContext)
                     else conversion_reasoning_prompt(context))
         # Keep the focused prompt for clear subject terminology. For less
         # specific language, explicitly allow the model to abstain.
@@ -351,7 +377,7 @@ def request_hint(context, model, port, timeout):
             'Choose one approved hint for a postfix student. Return JSON with one "id". '
             "For 'What should I do?', focus on the highlighted operation. "
             "For 'What stays on the stack?', focus on entries that are kept. "
-            "For 'Help me decide', a reversed subtraction calls for a hint about operand order, "
+            "For 'Help me decide', reversed operands call for a hint about operand order, "
             "a valid negative prediction calls for a hint about sign, and dropped entries call "
             "for a hint about preserving those entries. With an unknown observation, "
             "focus on how to process the highlighted token."
@@ -456,8 +482,8 @@ def post_chat(payload, port, timeout):
 def preset_hint_id(context):
     fallback = menu_hint(context)
     if context.help_choice == "decide":
-        if context.prefix and context.observation == "operands_reversed":
-            return "prefix_order"
+        if context.observation == "operands_reversed":
+            return context.order_hint
         fallback = MISTAKE_HINTS.get(context.observation, fallback)
     return fallback
 

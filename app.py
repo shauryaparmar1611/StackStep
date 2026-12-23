@@ -4,6 +4,7 @@ from http.client import HTTPConnection, HTTPException
 import re
 import secrets
 from dataclasses import replace
+from fractions import Fraction
 from hashlib import blake2s
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from flask import Flask, abort, redirect, render_template, request, session, url
 from activities import ACTIVITIES, MAX_EXPRESSION_LENGTH
 from conversion import PRECEDENCE, ConversionState
 from hints import HELP_CHOICES, MAX_REASONING_LENGTH, conversion_hint_context, hint_context, select_hint
-from simulator import OPS
+from simulator import OPS, ORDER_SENSITIVE
 from practice import TOPICS, exercises, practice_topic, target_step
 
 app = Flask(__name__)
@@ -38,9 +39,13 @@ def parse_stack(raw):
         text = text[1:-1].strip()
         if not text:
             return []
-    if len(raw) > 100 or not re.fullmatch(r"[+-]?[0-9]+(?:(?:\s*,\s*|\s+)[+-]?[0-9]+)*", text):
-        raise ValueError("Enter integers separated by commas or spaces.")
-    return [int(part) for part in text.replace(",", " ").split()]
+    number = r"[+-]?(?:[0-9]+/[0-9]+|[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
+    if len(raw) > 100 or not re.fullmatch(rf"{number}(?:(?:\s*,\s*|\s+){number})*", text):
+        raise ValueError("Enter integers, fractions, or exact decimals separated by commas or spaces.")
+    try:
+        return [Fraction(part) for part in text.replace(",", " ").split()]
+    except ZeroDivisionError:
+        raise ValueError("A fraction in your prediction needs a nonzero denominator.") from None
 
 
 def parse_conversion(output, operators):
@@ -149,7 +154,7 @@ def lesson(mode, action=None):
     error = raw = raw_operators = ""
     reasoning = ""
     reasoning_available = (
-        token in PRECEDENCE and bool(current.operators) if activity.conversion else token == "-"
+        token in PRECEDENCE and bool(current.operators) if activity.conversion else token in ORDER_SENSITIVE
     )
     hint = None
     drill = session.get(drill_key)
@@ -157,8 +162,8 @@ def lesson(mode, action=None):
     topic = drill["topic"] if drill else active
 
     def offer_follow_up(suggestion):
-        result = history[step][-1] if token == "-" and not activity.conversion else None
-        problems = exercises(suggestion, activity, expression, source_result=result)
+        result = history[step][-1] if not activity.conversion and token in ORDER_SENSITIVE else None
+        problems = exercises(suggestion, activity, expression, source_result=result, operator=token)
         if problems:
             session[twin_offer_key] = {"topic": suggestion, "expression": problems[0], "step": step}
 
@@ -281,7 +286,8 @@ def lesson(mode, action=None):
                          if activity.conversion else "Try again. Your stack is unchanged.")
                 if context.observation == "operands_reversed":
                     side = "left" if activity.reverse else "right"
-                    error += f" Check the order. The first pop goes on the {side} of the minus sign."
+                    symbol = "division slash" if token == "/" else "minus sign"
+                    error += f" Check the order. The first pop goes on the {side} of the {symbol}."
 
     retried = set(session.get(misses_key, []))
     hinted = set(session.get(hinted_steps_key, []))

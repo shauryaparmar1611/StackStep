@@ -72,7 +72,7 @@
 <h2 class="big">{{ 'Lesson complete!' if last else 'Exercise complete!' }}</h2>
 <div class="result"><strong>{{ '%g'|format(score) }}/{{ total_steps }}</strong><span>{{ full_credit }} full-credit · {{ guided_credit }} guided · {{ half_credit }} half-credit</span></div>
 {% if topic %}
-<p>{{ topics[topic] }} · {% if twin_active and not activity.conversion %}{{ 'You solved the follow-up subtraction on the first try without a hint.' if twin_unaided else 'You completed the follow-up subtraction with a retry or a hint.' }}{% else %}{{ 'Target step solved on the first try without a hint.' if twin_unaided else 'Target step completed with a hint or retry.' }}{% endif %}</p>
+<p>{{ topics[topic] }} · {% if twin_active and not activity.conversion %}{% set operation = 'division' if '/' in tokens else 'subtraction' %}{{ 'You solved the follow-up ' ~ operation ~ ' on the first try without a hint.' if twin_unaided else 'You completed the follow-up ' ~ operation ~ ' with a retry or a hint.' }}{% else %}{{ 'Target step solved on the first try without a hint.' if twin_unaided else 'Target step completed with a hint or retry.' }}{% endif %}</p>
 {% if drill %}<p>{{ drill.independent }} of {{ drill.index + 1 }} target steps solved independently.</p>{% endif %}
 {% endif %}
 {% if activity.conversion %}
@@ -103,7 +103,7 @@
 {% else %}
 <label for="prediction">Your prediction</label>
 <input id="prediction" name="prediction" value="{{ raw }}" placeholder="e.g. 4, 9" autocomplete="off" maxlength="100" aria-describedby="format">
-<small id="format">Separate values with commas or spaces.</small>
+<small id="format">Separate values with commas or spaces. Use a fraction like 1/3 or an exact decimal like 0.25 as needed.</small>
 {% endif %}
 <button class="primary">Check answer<i data-lucide="arrow-right"></i></button>
 <div class="hint-controls">

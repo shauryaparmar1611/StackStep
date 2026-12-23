@@ -216,15 +216,16 @@ class LessonTests(unittest.TestCase):
         self.assertIn('value="0-1"', self.send("0-1", path="/next"))
 
     def test_invalid(self):
-        for raw in ["", "7.0", "7,", "7<script>", "7,,2", "[7", "7"*101]:
+        for raw in ["", "7.0.1", "7,", "7<script>", "7,,2", "[7", "7"*101]:
             self.assertIn("Enter integers", self.send("0-0", raw))
 
     def test_full_lesson_and_reset(self):
-        for n, answers in enumerate([["7", "7 2", "5"], ["2", "2,7", "[-5]"],
-                                     ["2", "2 3", "2 3 4", "2,12", "14"]]):
+        exercises = [["7", "7 2", "5"], ["2", "2,7", "[-5]"],
+                     ["2", "2 3", "2 3 4", "2,12", "14"], ["7", "7 2", "3.5"]]
+        for n, answers in enumerate(exercises):
             for i, value in enumerate(answers):
                 page = self.send(f"{n}-{i}", value)
-            if n < 2:
+            if n < len(exercises) - 1:
                 self.assertIn("Next exercise", page)
                 self.send(f"{n}-{len(answers)}", path="/next")
         self.assertIn("Lesson complete!", page)
@@ -268,7 +269,7 @@ class LessonTests(unittest.TestCase):
                 self.assertIn("lesson changed", self.send(cursor, answers[0], f"{base}/check"))
                 response = self.client.post(f"{base}/example", data={"example": "1"},
                                             follow_redirects=True)
-                self.assertIn("Exercise 2 of 3", response.get_data(as_text=True))
+                self.assertIn("Exercise 2 of 4", response.get_data(as_text=True))
 
     def test_conversion_checks_both_fields_and_hints_without_advancing(self):
         for mode, first, operator, rows, result in (

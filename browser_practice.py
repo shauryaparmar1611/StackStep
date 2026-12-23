@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 
 from app import app
+from activities import ACTIVITIES
 
 
 def local_connections_only(event, args):
@@ -131,12 +132,60 @@ def check(page, width):
     print("Practice flow passed", width, "live" if live else "preset")
 
 
+def check_division(page):
+    for mode, activity in ACTIVITIES.items():
+        page.goto(f"{url}/{mode}")
+        page.locator(".expression-picker summary").click()
+        page.locator("#example").select_option(label=activity.examples[-1])
+        page.get_by_role("button", name="Use example").click()
+        expect(page.locator(".tokens")).to_contain_text("/")
+        custom = ("24/(3*2)" if activity.conversion else
+                  "/ 8 3" if activity.reverse else "8 3 /")
+        for expression in (activity.examples[-1], custom):
+            if expression == custom:
+                page.locator(".expression-picker summary").click()
+                page.locator("#custom-expression").fill(custom)
+                page.get_by_role("button", name="Use expression").click()
+            _, states = activity.solve(expression)
+            for index, state in enumerate(states):
+                prediction = page.locator("#prediction")
+                if activity.conversion:
+                    prediction.fill(" ".join(state.output))
+                    page.locator("#operators").fill(" ".join(state.operators))
+                else:
+                    if index == len(states) - 1:
+                        prediction.fill("2/7" if expression != custom else "3/8")
+                        page.get_by_role("button", name="Check answer").click()
+                        side = "left" if activity.reverse else "right"
+                        expect(page.get_by_role("alert")).to_contain_text(f"{side} of the division slash")
+                        if app.config["HINT_MODEL"]:
+                            page.locator("#reasoning").fill(
+                                "I used the first value I popped as the divisor." if activity.reverse else
+                                "I used the first value I popped as the dividend.")
+                        page.get_by_role("button", name="Get a hint").click()
+                        expect(page.locator(".hint")).to_contain_text(f"{side} of the slash")
+                        expect(page.locator(".hint")).to_contain_text(
+                            "Selected by local AI" if app.config["HINT_MODEL"] else "Preset hint (fallback)")
+                    prediction.fill(" ".join(map(str, state)))
+                page.get_by_role("button", name="Check answer").click()
+            expect(page.locator(".prediction h2")).to_contain_text("complete!")
+            if activity.conversion:
+                expected = {
+                    (False, False): "24 3 / 2 *", (False, True): "24 3 2 * /",
+                    (True, False): "* / 24 3 2", (True, True): "/ 24 * 3 2",
+                }
+                expect(page.locator(".converted-expression")).to_have_text(
+                    expected[activity.reverse, expression == custom])
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
     for width in (1280, 375):
         page = browser.new_page(viewport={"width": width, "height": 800}, service_workers="block",
                                 reduced_motion="reduce" if width == 375 else "no-preference")
         check(page, width)
+        check_division(page)
+        print("Division flow passed", width)
         page.close()
     browser.close()
 server.shutdown()

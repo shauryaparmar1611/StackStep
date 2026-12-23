@@ -41,6 +41,6 @@ class ConversionTests(unittest.TestCase):
 
     def test_malformed_infix_is_rejected(self):
         for expression in ("", "A+", "()", "(A+B", "A+B)", "A B", "2(A+B)",
-                           "A / B", "A**B", "-(A+B)", "(+)", "A + <script>"):
+                           "A // B", "A**B", "-(A+B)", "(+)", "A + <script>"):
             with self.subTest(expression=expression), self.assertRaises(ValueError):
                 infix_tokens(expression)

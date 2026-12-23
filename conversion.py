@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import re
 
 
-PRECEDENCE = {"+": 1, "-": 1, "*": 2}
+PRECEDENCE = {"+": 1, "-": 1, "*": 2, "/": 2}
 OPERAND = re.compile(r"[+-]?[0-9]+|[A-Za-z][A-Za-z0-9_]*")
 
 

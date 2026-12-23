@@ -16,7 +16,7 @@ Try `7 2 -` followed by `2 7 -`. Swapping the same two operands changes the resu
 
 ## How we built it
 
-A Python simulator computes each expected state. Flask checks predictions and advances only when they match. When you request a hint, local Qwen2.5 selects from approved hints. You can add a short explanation on subtraction or conversion operator steps. That lets the model distinguish issues such as precedence from confusion about which end of the output receives a popped operator. When a live hint identifies a pop-order mistake, the app offers a fresh follow-up expression and checks whether the learner solves its subtraction unaided. Flask validates the hint choice and uses a labeled preset if the local model is unavailable or its output is unusable.
+A Python simulator computes each expected state. All four modes support division. In the solving modes, Python grades exact quotients, identifies reversed operands and offers a fresh division problem. When you request a hint, local Qwen2.5 selects from approved hints. You can add a short explanation on subtraction, division or conversion operator steps. That lets the model distinguish issues such as precedence from confusion about which end of the output receives a popped operator. The app checks whether the learner solves the target step of a follow-up unaided. Flask validates the hint choice and uses a labeled preset if the local model is unavailable or its output is unusable.
 
 The interface uses Flask templates, compiled Tailwind CSS and plain JavaScript. The operand replay uses the DOM API from `framer-motion/dom`. All styles, scripts, icons and fonts are served locally. After setup, I disconnected Wi-Fi and verified that Edge could reload all four modes, animate the stack and complete exercises with preset hints.
 
@@ -28,13 +28,15 @@ I replayed the two typed explanations locally after the sessions. Both accompani
 
 ## What we verified
 
+Ten simulated division walkthroughs passed across all four modes. They cover reversed operands, exact fractions, division by zero and `*` / `/` precedence ties. The scripts tested preset behavior through the same routes the app uses. The three learner sessions are reported separately.
+
 On 17 scripted cases, the preset and Qwen each selected 17 relevant hints with zero tracked answers revealed. To test whether a learner's explanation could change the hint, I kept the incorrect prediction fixed and varied the explanation. The video shows two notes on the same wrong answer for postfix subtraction. One asks which value comes off first. The other describes using the top tile as the starting amount.
 
 Codex wrote and labeled 42 synthetic cases. StackStep's Python and Qwen selector matched **38/42**, enhanced keyword rules **34/42**, and presets **14/42**. On specific explanations, Qwen and keywords tied on subtraction (17/18 each). Qwen led by one case on conversion (14/16 versus 13/16).
 
 The optional 1.12 GB download lets students describe their reasoning to a model running locally. Its biggest observed advantage was recognizing unrelated questions. We tried four phrases in two contexts each. A shared Python rule caught four vague cases. Qwen declined three of the remaining four, while keyword rules declined none. Qwen mistook a football question for a question about output placement. These small, reused tests leave performance on new learner explanations open.
 
-The test suite passed **45 tests**, including **500 generated expressions with zero mismatches** through both conversion-and-solve paths. StackStep reached the home page in about 25 seconds from a clean Windows copy in preset mode, with Python already installed and no model files. That run tested the setup offered to anyone who wants to practice immediately. In a separate local AI run, Qwen2.5-1.5B-Instruct Q4_K_M on llama.cpp b13549 became ready in **1.8 s**, returned its first hint in **2.55 s** after readiness, and peaked at **1.68 GiB** of resident memory. The model was already on disk. The laptop used an Intel Core i5-1235U with about 16 GiB RAM and no GPU offload.
+The test suite passed **52 tests**, including **1,000 generated expressions with zero mismatches** through both conversion-and-solve paths. Half of the generated expressions include division. StackStep reached the home page in about 25 seconds from a clean Windows copy in preset mode, with Python already installed and no model files. That run tested the setup offered to anyone who wants to practice immediately. In a separate local AI run, Qwen2.5-1.5B-Instruct Q4_K_M on llama.cpp b13549 became ready in **1.8 s**, returned its first hint in **2.55 s** after readiness, and peaked at **1.68 GiB** of resident memory. The model was already on disk. The laptop used an Intel Core i5-1235U with about 16 GiB RAM and no GPU offload.
 
 In separate 20-call warm runs, the median was 393 ms with a note and 509 ms for a standard hint. (The note classifier produced a median of 2 tokens versus 11 for standard JSON replies. Prompt reuse also varied.)
 

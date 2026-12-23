@@ -1,9 +1,18 @@
 import unittest
+from fractions import Fraction
 
 from simulator import trace
 
 
 class SimulatorTests(unittest.TestCase):
+    def test_division_keeps_fractional_values_exact(self):
+        for expression, prefix in (("1 3 / -6 *", False), ("* / 1 3 -6", True)):
+            with self.subTest(expression=expression):
+                history = trace(expression, prefix=prefix)
+                self.assertEqual(history[-1], [-2])
+                self.assertIn(Fraction(1, 3), history[-2])
+        self.assertEqual(trace("0 8 /")[-1], [0])
+
     def test_subtraction(self):
         self.assertEqual(trace("7 2 -"), [[7], [7, 2], [5]])
         self.assertEqual(trace("3 8 -")[-1], [-5])
@@ -25,7 +34,7 @@ class SimulatorTests(unittest.TestCase):
                 trace(expr)
 
     def test_unknown(self):
-        for expr in ("2 1 /", "3.5", "x"):
+        for expr in ("2 1 %", "3.5", "x"):
             with self.assertRaisesRegex(ValueError, "Unknown"):
                 trace(expr)
 

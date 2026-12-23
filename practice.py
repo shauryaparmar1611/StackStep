@@ -1,12 +1,15 @@
 """Targeted exercises and the step used to measure independent completion."""
 TOPICS = {
     "pop": "Pop order", "placement": "Operand placement", "sign": "Signed subtraction",
+    "quotient": "Division calculation",
     "priority": "Operator precedence", "tie": "Equal precedence",
     "boundary": "Parentheses", "output": "Output direction",
 }
 HINT_TOPICS = {
     "pop_top": "pop", "order": "placement", "prefix_order": "placement",
     "subtract_calculation": "sign", "sign": "sign",
+    "division_order": "placement", "prefix_division_order": "placement",
+    "division_calculation": "quotient",
     "conversion_postfix_operator": "priority", "conversion_prefix_operator": "priority",
     "conversion_prefix_tie": "tie", "conversion_postfix_tie": "tie",
     "conversion_boundary": "boundary", "conversion_group_end": "boundary",
@@ -16,7 +19,7 @@ HINT_TOPICS = {
 }
 
 
-def exercises(topic, activity, original, *, source_result=None):
+def exercises(topic, activity, original, *, source_result=None, operator=None):
     """Mirror the scan direction while keeping each conversion target meaningful."""
     if topic not in TOPICS or activity.conversion != (topic in {"priority", "tie", "boundary", "output"}):
         return []
@@ -30,6 +33,14 @@ def exercises(topic, activity, original, *, source_result=None):
         form = forms[topic][activity.reverse]
         examples = [form.translate(str.maketrans("abc", letters))
                     for letters in ("xyz", "pqr", "mns", "uvw")]
+    elif topic == "quotient" or (topic in {"pop", "placement"} and
+                                 (operator or ("/" if "/" in original.split() else "-")) == "/"):
+        pairs = [(9, 4), (3, 8), (12, 5), (2, 9)]
+        if source_result and abs(source_result) > 1:
+            pairs = [pairs[1], pairs[0], pairs[3], pairs[2]]
+        examples = [f"/ {a} {b}" if activity.reverse else f"{a} {b} /" for a, b in pairs]
+        if source_result is not None:
+            examples = [expr for expr in examples if activity.solve(expr)[1][-1] != [source_result]]
     else:
         pairs = {
             "pop": [(9, 4), (4, 11), (8, 2), (2, 6)],
@@ -69,4 +80,6 @@ def practice_topic(context, hint=None):
         return HINT_TOPICS.get(context.fallback_id)
     if getattr(context, "token", None) == "-":
         return "sign"
+    if getattr(context, "token", None) == "/":
+        return "quotient"
     return None
