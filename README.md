@@ -6,7 +6,7 @@ A local tutor for stack-based expression practice. Predict each step in Postfix,
 
 ![StackStep home screen showing all four learning modes](submission/images/01-stackstep-home.png)
 
-See the [side-by-side Qwen hint comparison](submission/images/03-live-qwen-hint-comparison.png) or browse the [submission image gallery](submission/images).
+See the [side-by-side Qwen hint comparison](submission/images/03-live-qwen-hint-comparison.png), an [exact-fraction division exercise](submission/images/07-exact-fraction-division.png), or the [full submission image gallery](submission/images).
 
 ## Windows quick start
 
