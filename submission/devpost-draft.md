@@ -44,5 +44,5 @@ In separate 20-call warm runs, the median was 393 ms with a note and 509 ms for 
 
 ## Links
 
-- Source for review · [StackStep review branch](https://github.com/shauryaparmar1611/StackStep/tree/review/stackstep). Replace with the final repository link once the submission branch is ready and the organizers have access.
-- Demo video · Add the final video link after recording.
+- [StackStep source code and README](https://github.com/shauryaparmar1611/StackStep)
+- [StackStep demo video on YouTube](https://youtu.be/y36VIt8TEbM)

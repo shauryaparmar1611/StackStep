@@ -2,7 +2,11 @@
 
 A local tutor for stack-based expression practice. Predict each step in Postfix, Prefix, Infix to Postfix, or Infix to Prefix. All four modes support division and custom expressions. Python grades each step, and optional local Qwen selects approved hints.
 
-[Demo script](submission/demo-script.md) · [Learner check](#informal-learner-check) · [Hint evaluation](#current-hint-evaluation)
+[Watch the 2:48 demo](https://youtu.be/y36VIt8TEbM) · [Windows quick start](#windows-quick-start) · [Learner check](#informal-learner-check) · [Hint evaluation](#current-hint-evaluation)
+
+![StackStep home screen showing all four learning modes](submission/images/01-stackstep-home.png)
+
+See the [side-by-side Qwen hint comparison](submission/images/03-live-qwen-hint-comparison.png) or browse the [submission image gallery](submission/images).
 
 ## Windows quick start
 
@@ -72,6 +76,8 @@ Use the tabs at the top to switch activities. **Choose an example or enter your 
 Solving supports space-separated signed integers and `+`, `-`, `*`, `/`. Division keeps results exact. Enter a fraction such as `1/3` or an equivalent terminating decimal such as `0.25` for `1/4`. Solving rejects division by zero. Conversion also supports names such as `total` and parentheses, and only checks expression structure. A sign on a number must touch the digits, as in `-2`. Infix spacing is optional. Multiplication and division share precedence and group from the left, so `24 / 3 * 2` converts to `24 3 / 2 *` or `* / 24 3 2`.
 
 ## How it works
+
+![StackStep architecture showing the browser, Flask, Python grading, optional local Qwen, preset fallback, and session report](submission/images/06-stackstep-architecture.png)
 
 - simulator.py copies the value stack after each token. Postfix pops the right operand first. Prefix pops the left operand first.
 - conversion.py tokenizes infix expressions and traces changes to the output and operator stack. A conversion step advances when both predictions match.
